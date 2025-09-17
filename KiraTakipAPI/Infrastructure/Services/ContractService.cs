@@ -4,6 +4,7 @@ using KiraTakip.Application.Interfaces;
 using KiraTakip.Core.Entities;
 using KiraTakip.Core.Enums;
 using KiraTakip.Core.Interfaces;
+using Microsoft.EntityFrameworkCore;
 
 namespace KiraTakip.Infrastructure.Services;
 
