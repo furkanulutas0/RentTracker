@@ -1,0 +1,6 @@
+{
+  "dependencies": {
+    "@tanstack/react-table": "^8.10.7"
+  },
+  "note": "Run 'npm install @tanstack/react-table' to install TanStack Table"
+}

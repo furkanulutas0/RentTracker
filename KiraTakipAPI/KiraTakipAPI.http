@@ -1,0 +1,6 @@
+@KiraTakipAPI_HostAddress = http://localhost:5073
+
+GET {{KiraTakipAPI_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

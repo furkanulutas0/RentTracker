@@ -1,0 +1,365 @@
+---
+description: when you need any information about project you can use. 
+alwaysApply: false
+---
+# Kapalı Kira Takip Sistemi - Teknik Proje Dokümanı
+
+## 1. Proje Genel Bilgileri
+
+### 1.1 Proje Kapsamı
+**Kapalı sistem** - İlk aşamada sadece firma içi kullanım için geliştirilecek kira takip ve yönetim sistemi.
+
+### 1.2 Temel İşleyiş
+- Mülk sahipleri ve kiracılar için ayrı kullanıcı panelleri
+- Kira ödemeleri banka/elden yapılacak (ödeme entegrasyonu YOK)
+- Email dinleme sistemi ile otomatik ödeme kaydı
+- SMS/Email ile otomatik iletişim
+
+### 1.3 Kullanıcı Rolleri
+- **Admin**: Sistem yöneticisi
+- **Mülk Sahibi**: Gayrimenkul sahibi/yöneticisi  
+- **Kiracı**: Dükkan/mülk kiralayan kişi
+
+## 2. Fonksiyonel Gereksinimler
+
+### 2.1 Kullanıcı Yönetimi
+
+#### 2.1.1 Admin Paneli
+- Mülk sahiplerini sisteme ekleme/çıkarma
+- Kiracı hesaplarını oluşturma/düzenleme
+- Sistem geneli ayarlar ve konfigürasyonlar
+- Kullanıcı aktivite logları
+
+#### 2.1.2 Kimlik Doğrulama
+- Email/şifre ile giriş sistemi
+- Şifre sıfırlama (email ile)
+- Güvenli oturum yönetimi
+- Rol bazlı erişim kontrolü
+
+### 2.2 Mülk Sahibi Paneli
+
+#### 2.2.1 Mülk Yönetimi
+- **Mülk Ekleme/Düzenleme**:
+  - Adres bilgileri
+  - Mülk tipi (dükkan, ofis, depo vb.)
+  - Metrekare, kat bilgisi
+  - Mülk fotoğrafları
+  - Mülk durumu (kiralı/boş)
+
+#### 2.2.2 Kiracı Yönetimi
+- **Kiracı Bilgileri**:
+  - Kişisel bilgiler (Ad, soyad, TC, telefon, email)
+  - İş bilgileri (şirket adı, vergi no)
+  - Acil durum iletişim bilgileri
+  - Kiracı fotoğrafı
+
+#### 2.2.3 Sözleşme Yönetimi
+- **Sözleşme Bilgileri**:
+  - Başlangıç/bitiş tarihleri
+  - Aylık kira miktarı
+  - Depozito miktarı
+  - Kira artış oranı (yıllık %)
+  - Ödeme günü (ayın kaçı)
+  - Sözleşme dosyası yükleme
+- **Otomatik Hesaplamalar**:
+  - Gelecek dönem kira tutarları
+  - Artış hesaplamaları
+  - Gecikme faizi hesaplama
+
+#### 2.2.4 Ödeme Takibi
+- **Ödeme Geçmişi**:
+  - Tüm geçmiş ödemeler (tarih, tutar, yöntem)
+  - Ödeme durumu (ödendi/gecikti/kısmi)
+  - Ödeme kaynağı (banka/elden)
+- **Gelecek Ödemeler**:
+  - Beklenen ödeme tarihleri
+  - Beklenen tutarlar
+  - Geciken ödemeler listesi
+- **Ödeme İstatistikleri**:
+  - Kiracı bazlı ödeme performansı
+  - Aylık toplam gelirler
+  - Gecikme oranları
+
+#### 2.2.5 İletişim Sistemi
+- **SMS Ayarları**:
+  - Otomatik hatırlatma mesajları ayarlama
+  - Özel mesaj şablonları oluşturma
+  - Gönderim zamanları belirleme
+  - Kiracı bazlı SMS ayarları
+- **Email Ayarları**:
+  - Otomatik email şablonları
+  - Sözleşme ve ödeme bildirimleri
+  - Toplu email gönderimi
+
+### 2.3 Kiracı Paneli
+
+#### 2.3.1 Mülk Bilgileri
+- Kiraladığı mülkün detay bilgileri
+- Mülk fotoğraflarını görüntüleme
+- Mülk sahibi iletişim bilgileri
+
+#### 2.3.2 Sözleşme Bilgileri
+- Aktif sözleşme detayları
+- Sözleşme dosyasını indirme
+- Kira tutarı ve ödeme tarihleri
+- Sözleşme bitiş tarihi bilgisi
+
+#### 2.3.3 Ödeme Takibi
+- **Ödeme Geçmişi**:
+  - Yapılan tüm ödemeler
+  - Ödeme tarihleri ve tutarları
+  - Makbuz/dekont görüntüleme
+- **Bekleyen Ödemeler**:
+  - Gelecek ödeme tarihleri
+  - Ödenecek tutarlar
+  - Geciken ödemeler varsa uyarı
+
+#### 2.3.4 Bildirimler
+- SMS ve email bildirimlerini görüntüleme
+- Ödeme hatırlatmaları
+- Önemli duyurular
+
+### 2.4 Email Dinleme ve Ödeme İşleme Sistemi
+
+#### 2.4.1 Email Monitoring
+- **Hedef Email**: Belirli bir email adresini sürekli izleme
+- **Konu Filtresi**: "ABC Kira Ödemesi" başlıklı emailler
+- **Otomatik İşleme**: Gelen emailleri otomatik olarak işleme alma
+
+#### 2.4.2 Excel Dosyası İşleme
+- **Dosya İndirme**: Email ekindeki Excel dosyasını otomatik indirme
+- **Veri Çıkarma**: Excel'den ödeme verilerini okuma
+- **Veri Formatı**:
+  ```
+  Kiracı Adı | TC/Vergi No | Mülk Adresi | Ödeme Tutarı | Ödeme Tarihi | Referans No
+  ```
+
+#### 2.4.3 Ödeme Eşleştirme
+- **Otomatik Eşleştirme**: TC/Vergi no ile kiracı bulma
+- **Manuel Onay**: Belirsiz durumlar için admin onayı
+- **Ödeme Kaydı**: Sisteme otomatik ödeme girişi
+- **Bildirim**: Mülk sahibi ve kiracıya otomatik bilgilendirme
+
+### 2.5 İletişim ve Bildirim Sistemi
+
+#### 2.5.1 SMS Entegrasyonu
+- **SMS Sağlayıcı**: Türk SMS servisi entegrasyonu
+- **Otomatik Gönderim**:
+  - Ödeme hatırlatmaları (ayarlanabilir gün öncesi)
+  - Ödeme alındı bildirimi
+  - Sözleşme bitiş uyarıları
+- **Manuel SMS**: Mülk sahibinden kiracıya özel mesaj
+
+#### 2.5.2 Email Sistemi
+- **SMTP Entegrasyonu**: Kurumsal email hesabı üzerinden
+- **Email Şablonları**:
+  - Ödeme hatırlatma
+  - Ödeme alındı
+  - Sözleşme bilgilendirme
+  - Hoş geldin mesajı
+
+#### 2.5.3 Bildirim Yönetimi
+- **Bildirim Geçmişi**: Gönderilen tüm mesajlar
+- **Teslimat Durumu**: SMS/Email teslimat başarı oranları
+- **Otomatik Ayarlar**: Kiracı bazlı bildirim tercihleri
+
+## 3. Teknik Gereksinimler
+
+### 3.1 Sistem Mimarisi
+
+#### 3.1.1 Backend (API) // We are just focus Frontend for this project.
+- **Framework**: .NET Clean Architecture
+  - **API Layer**: ASP.NET Core Web API
+  - **Application Layer**: Business logic ve use cases
+  - **Domain Layer**: Entities ve domain rules
+  - **Infrastructure Layer**: Data access ve external services
+- **Database**: Microsoft SQL Server
+- **ORM**: Entity Framework Core
+- **Authentication**: JWT Token + ASP.NET Core Identity
+- **File Upload**: IFormFile interface + Azure Blob Storage veya local storage
+- **Email Processing**: MailKit (IMAP client) + MimeKit
+- **Excel Processing**: EPPlus veya ClosedXML
+- **SMS API**: Türk SMS sağlayıcı entegrasyonu (iyzico SMS, Netgsm)
+- **Dependency Injection**: Built-in .NET DI Container
+- **Background Services**: Hosted Services veya Hangfire
+
+#### 3.1.2 Frontend (Web App)
+- **Framework**: Next.js 14+ (App Router)
+- **Language**: TypeScript
+- **UI Library**: Material-UI (MUI) v5 veya Ant Design
+- **State Management**: Context API + useReducer (küçük projeler için)
+- **HTTP Client**: Axios veya native fetch API
+- **Form Management**: React Hook Form + Zod validation
+- **File Upload**: React-Dropzone
+- **Charts**: Chart.js veya Recharts
+- **Styling**: Tailwind CSS (MUI ile birlikte)
+- **Authentication**: NextAuth.js veya custom JWT handling
+
+#### 3.1.3 Database Schema (Entity Framework Core)
+
+```csharp
+// User Entity (ASP.NET Core Identity)
+public class ApplicationUser : IdentityUser<int>
+{
+    public string FirstName { get; set; }
+    public string LastName { get; set; }
+    public UserRole Role { get; set; }
+    public DateTime CreatedAt { get; set; }
+    public bool IsActive { get; set; }
+}
+
+// Mülk Sahipleri
+public class PropertyOwner
+{
+    public int Id { get; set; }
+    public int UserId { get; set; }
+    public string CompanyName { get; set; }
+    public string TaxNumber { get; set; }
+    public string Phone { get; set; }
+    public string Address { get; set; }
+    public DateTime CreatedAt { get; set; }
+    
+    public ApplicationUser User { get; set; }
+    public ICollection<Property> Properties { get; set; }
+}
+
+// Mülkler
+public class Property
+{
+    public int Id { get; set; }
+    public int OwnerId { get; set; }
+    public string Title { get; set; }
+    public string Address { get; set; }
+    public PropertyType PropertyType { get; set; }
+    public decimal AreaSqm { get; set; }
+    public int Floor { get; set; }
+    public PropertyStatus Status { get; set; }
+    public string Photos { get; set; } // JSON array
+    public DateTime CreatedAt { get; set; }
+    
+    public PropertyOwner Owner { get; set; }
+    public ICollection<Tenant> Tenants { get; set; }
+    public ICollection<Contract> Contracts { get; set; }
+}
+
+// Kiracılar
+public class Tenant
+{
+    public int Id { get; set; }
+    public int UserId { get; set; }
+    public int PropertyId { get; set; }
+    public string FirstName { get; set; }
+    public string LastName { get; set; }
+    public string TcNumber { get; set; }
+    public string TaxNumber { get; set; }
+    public string Phone { get; set; }
+    public string Email { get; set; }
+    public string CompanyName { get; set; }
+    public string EmergencyContact { get; set; }
+    public string Photo { get; set; }
+    public DateTime CreatedAt { get; set; }
+    
+    public ApplicationUser User { get; set; }
+    public Property Property { get; set; }
+    public ICollection<Contract> Contracts { get; set; }
+    public ICollection<Payment> Payments { get; set; }
+}
+
+// Sözleşmeler
+public class Contract
+{
+    public int Id { get; set; }
+    public int PropertyId { get; set; }
+    public int TenantId { get; set; }
+    public DateTime StartDate { get; set; }
+    public DateTime EndDate { get; set; }
+    public decimal MonthlyRent { get; set; }
+    public decimal Deposit { get; set; }
+    public decimal AnnualIncreaseRate { get; set; }
+    public int PaymentDay { get; set; }
+    public string ContractFile { get; set; }
+    public ContractStatus Status { get; set; }
+    public DateTime CreatedAt { get; set; }
+    
+    public Property Property { get; set; }
+    public Tenant Tenant { get; set; }
+    public ICollection<Payment> Payments { get; set; }
+}
+
+// Ödemeler
+public class Payment
+{
+    public int Id { get; set; }
+    public int ContractId { get; set; }
+    public int TenantId { get; set; }
+    public decimal Amount { get; set; }
+    public DateTime PaymentDate { get; set; }
+    public DateTime DueDate { get; set; }
+    public PaymentMethod PaymentMethod { get; set; }
+    public string ReferenceNumber { get; set; }
+    public PaymentStatus Status { get; set; }
+    public decimal LateFee { get; set; }
+    public string Notes { get; set; }
+    public DateTime CreatedAt { get; set; }
+    
+    public Contract Contract { get; set; }
+    public Tenant Tenant { get; set; }
+}
+
+// Email Logs
+public class EmailLog
+{
+    public int Id { get; set; }
+    public string FromEmail { get; set; }
+    public string Subject { get; set; }
+    public DateTime ProcessedAt { get; set; }
+    public string ExcelFilePath { get; set; }
+    public ProcessingStatus ProcessingStatus { get; set; }
+    public string ErrorMessage { get; set; }
+    public DateTime CreatedAt { get; set; }
+}
+
+// Bildirimler
+public class Notification
+{
+    public int Id { get; set; }
+    public int UserId { get; set; }
+    public NotificationType Type { get; set; }
+    public string Title { get; set; }
+    public string Message { get; set; }
+    public DateTime? SentAt { get; set; }
+    public DeliveryStatus DeliveryStatus { get; set; }
+    public DateTime CreatedAt { get; set; }
+    
+    public ApplicationUser User { get; set; }
+}
+
+// Enums
+public enum UserRole { Admin, PropertyOwner, Tenant }
+public enum PropertyType { Shop, Office, Warehouse, Apartment }
+public enum PropertyStatus { Available, Rented, Empty, Maintenance }
+public enum ContractStatus { Active, Expired, Terminated }
+public enum PaymentMethod { BankTransfer, Cash, Other }
+public enum PaymentStatus { Paid, Pending, Late, Partial }
+public enum ProcessingStatus { Success, Failed, Pending }
+public enum NotificationType { SMS, Email, Push }
+public enum DeliveryStatus { Sent, Delivered, Failed, Pending }
+```
+
+
+### 3.4 Güvenlik ve Performans
+
+#### 3.4.1 Güvenlik Önlemleri
+- **API Rate Limiting**: Brute force koruması
+- **SQL Injection Koruması**: Parameterized queries
+- **XSS Koruması**: Input validation ve sanitization
+- **File Upload Güvenliği**: Dosya tipi ve boyut kontrolü
+- **HTTPS**: SSL sertifikası zorunlu
+- **Şifre Güvenliği**: bcrypt ile hash'leme
+
+#### 3.4.2 Performans Optimizasyonu
+- **Database Indexing**: Sık kullanılan alanlarda index
+- **Query Optimization**: N+1 problem çözümü
+- **Caching**: Redis ile session ve sık kullanılan veriler
+- **File Storage**: Dosyalar için ayrı storage servisi
+- **Lazy Loading**: Frontend'de sayfalama

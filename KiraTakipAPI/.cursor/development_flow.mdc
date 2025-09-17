@@ -1,0 +1,110 @@
+---
+alwaysApply: true
+---
+
+## 4. Geliştirme Planı
+
+### 4.1 Faz 1: Temel Altyapı - **95% TAMAMLANDI** ✅
+- [x] Database schema oluşturma (Entity Framework Core ile tüm entity'ler oluşturuldu)
+- [x] Backend API kurulumu (Clean Architecture pattern ile ASP.NET Core Web API)
+- [x] Authentication sistemi (JWT Bearer Token + Refresh Token sistemi)
+- [x] Temel CRUD operasyonları (Generic Repository + Unit of Work pattern)
+- [x] Dependency Injection konfigürasyonu
+- [x] AutoMapper konfigürasyonu (Program.cs'de tanımlandı)
+- [x] CORS politikası konfigürasyonu
+- [x] Swagger/OpenAPI dokümantasyonu
+- [ ] Frontend projesinin kurulumu (Proje kapsamında sadece backend focus)
+
+**Mevcut Durum**: Tüm temel altyapı hazır, database migration'ları uygulandı.
+
+### 4.2 Faz 2: Kullanıcı Yönetimi - **100% TAMAMLANDI** ✅
+- [x] Admin paneli temel özellikleri (Role-based authorization policies)
+- [x] Kullanıcı kayıt/giriş sistemi (Register/Login endpoints)
+- [x] Rol bazlı yetkilendirme (Admin, PropertyOwner, Tenant rolleri)
+- [x] JWT token validation ve refresh token sistemi
+- [x] BCrypt ile şifre hash'leme
+- [x] Kullanıcı profil yönetimi
+
+**Mevcut Durum**: AuthController ve AuthService tamamen implement edildi.
+
+### 4.3 Faz 3: Mülk ve Kiracı Yönetimi - **85% TAMAMLANDI** ⚠️
+- [x] Mülk ekleme/düzenleme (PropertyController + PropertyService)
+- [x] Kiracı profil yönetimi (TenantController + TenantService)
+- [x] Sözleşme sistemi (ContractController + ContractService)
+- [x] CRUD operasyonları tüm entity'ler için
+- [x] DTOs ve mapping konfigürasyonları
+- [ ] Dosya yükleme sistemi (fotoğraf, sözleşme dosyaları)
+- [ ] File storage konfigürasyonu (Azure Blob Storage veya local storage)
+
+**Mevcut Durum**: Temel CRUD işlemleri hazır, file upload sistemi eksik.
+
+### 4.4 Faz 4: Ödeme Sistemi - **70% TAMAMLANDI** ⚠️
+- [x] Manuel ödeme girişi (PaymentController + PaymentService)
+- [x] Ödeme geçmişi ve listeleme (CRUD operasyonları)
+- [x] Temel ödeme yönetimi (Payment entity ve DTOs)
+- [ ] Gecikme hesaplamaları (Late fee calculation algorithms)
+- [ ] Ödeme takvimi ve vade takibi
+- [ ] Ödeme durumu otomatik güncellemeleri
+- [ ] Ödeme raporlama ve istatistikleri
+
+**Mevcut Durum**: Temel ödeme işlemleri implement edildi, iş kuralları eksik.
+
+### 4.5 Faz 5: Email İşleme Sistemi - **0% BAŞLANMADI** ❌
+- [ ] IMAP email dinleme servisi (MailKit integration)
+- [ ] Excel dosyası işleme (EPPlus/ClosedXML integration)
+- [ ] Otomatik ödeme eşleştirme algoritması
+- [ ] Background service implementation
+- [ ] Email processing logs ve error handling
+- [ ] Hata yönetimi ve retry mechanisms
+
+**Gereksinimler**: MailKit, EPPlus, Background Services
+
+### 4.6 Faz 6: İletişim Sistemi - **0% BAŞLANMADI** ❌
+- [ ] SMS API entegrasyonu (Netgsm/iyzico SMS)
+- [ ] SMTP email gönderimi (SmtpClient)
+- [ ] Bildirim şablonları (Templates system)
+- [ ] Otomatik hatırlatmalar (Scheduled notifications)
+- [ ] Notification service implementation
+- [ ] Delivery status tracking
+
+**Gereksinimler**: SMS Provider API, SMTP configuration
+
+### 4.7 Faz 7: Test ve Optimizasyon - **0% BAŞLANMADI** ❌
+- [ ] Unit testler (xUnit, Moq)
+- [ ] Integration testler (TestServer, WebApplicationFactory)
+- [ ] Performance testleri
+- [ ] API endpoint testleri
+- [ ] Bug fixing ve optimizasyon
+- [ ] Code coverage analysis
+
+**Gereksinimler**: xUnit, Moq, Microsoft.AspNetCore.Mvc.Testing
+
+---
+
+## 🎯 Mevcut Durum Özeti
+
+**✅ Tamamlanan Özellikler:**
+- Clean Architecture ile backend altyapısı
+- JWT authentication sistemi (login, register, refresh token)
+- Kullanıcı yönetimi ve rol bazlı yetkilendirme
+- Mülk, kiracı, sözleşme, ödeme CRUD operasyonları
+- Entity Framework Core database katmanı
+- API documentation (Swagger)
+
+**⚠️ Devam Eden Çalışmalar:**
+- File upload sistemi
+- Gecikme hesaplamaları
+- Ödeme takvimi
+
+**❌ Henüz Başlanmamış:**
+- Email dinleme ve Excel işleme sistemi
+- SMS/Email bildirim sistemi
+- Test implementasyonları
+
+**📊 Genel İlerleme: %62 Tamamlandı**
+
+**🔄 Sıradaki Öncelikler:**
+1. File upload sistemi implementation
+2. Ödeme iş kuralları (gecikme hesapları, vade takibi)
+3. Email monitoring background service
+4. SMS/Email notification system
