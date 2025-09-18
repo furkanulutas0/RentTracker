@@ -52,6 +52,7 @@ export default function CreateContractPage() {
         setProperties(propertiesResponse.items)
         setTenants(tenantsResponse.items)
         
+        
         // Property is pre-selected, no automatic rent setting since PropertySummaryDto doesn't have monthlyRent
       } catch (error) {
         console.error("Error loading data:", error)
@@ -66,9 +67,33 @@ export default function CreateContractPage() {
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value, type } = e.target
     
+    
     if (type === "number") {
       const numValue = value === "" ? 0 : Number(value)
       setFormData(prev => ({ ...prev, [name]: numValue }))
+    } else if (name === "tenantId") {
+      const tenantId = parseInt(value)
+      console.log('Setting tenant ID:', tenantId)
+      setFormData(prev => ({ ...prev, tenantId }))
+    } else if (name === "startDate" && value) {
+      // Automatically set end date to 1 year after start date
+      const startDate = new Date(value)
+      const endDate = new Date(startDate)
+      endDate.setFullYear(startDate.getFullYear() + 1)
+      const endDateString: string = endDate.toISOString().split('T')[0] || ""
+      
+      setFormData(prev => ({
+        propertyId: prev.propertyId,
+        tenantId: prev.tenantId,
+        startDate: value,
+        endDate: endDateString,
+        monthlyRent: prev.monthlyRent,
+        deposit: prev.deposit,
+        annualIncreaseRate: prev.annualIncreaseRate,
+        paymentDay: prev.paymentDay,
+        contractFile: prev.contractFile,
+        status: prev.status
+      }))
     } else {
       setFormData(prev => ({ ...prev, [name]: value }))
     }
@@ -199,23 +224,35 @@ export default function CreateContractPage() {
                     <option value={0}>Kiracı seçiniz</option>
                     {tenants.map(tenant => (
                       <option key={tenant.id} value={tenant.id}>
-                        {tenant.firstName} {tenant.lastName} - {tenant.email}
+                        {tenant.fullName || `${tenant.firstName} ${tenant.lastName}`} - {tenant.email}
                       </option>
                     ))}
                   </select>
-                  {formData.tenantId > 0 && (
-                    <div className="mt-2 p-3 bg-muted rounded-md">
-                      <div className="flex items-center gap-2 text-sm">
-                        <User className="w-4 h-4" />
-                        <span className="font-medium">
-                          {tenants.find(t => t.id === formData.tenantId)?.firstName} {tenants.find(t => t.id === formData.tenantId)?.lastName}
-                        </span>
+                  {formData.tenantId > 0 && (() => {
+                    const selectedTenant = tenants.find(t => t.id === formData.tenantId)
+                    
+                    if (!selectedTenant) {
+                      return (
+                        <div className="mt-2 p-3 bg-red-100 rounded-md">
+                          <p className="text-sm text-red-600">Tenant not found (ID: {formData.tenantId})</p>
+                        </div>
+                      )
+                    }
+                    
+                    return (
+                      <div className="mt-2 p-3 bg-muted rounded-md">
+                        <div className="flex items-center gap-2 text-sm">
+                          <User className="w-4 h-4" />
+                          <span className="font-medium">
+                            {selectedTenant.fullName || `${selectedTenant.firstName} ${selectedTenant.lastName}` || 'Name not available'}
+                          </span>
+                        </div>
+                        <p className="text-xs text-muted-foreground mt-1">
+                          {selectedTenant.phone || 'No phone'} • {selectedTenant.email || 'No email'}
+                        </p>
                       </div>
-                      <p className="text-xs text-muted-foreground mt-1">
-                        {tenants.find(t => t.id === formData.tenantId)?.email}
-                      </p>
-                    </div>
-                  )}
+                    )
+                  })()}
                 </div>
               </div>
             </div>
@@ -244,6 +281,7 @@ export default function CreateContractPage() {
                     type="date"
                     value={formData.endDate}
                     onChange={handleInputChange}
+                    disabled
                     required
                   />
                 </div>

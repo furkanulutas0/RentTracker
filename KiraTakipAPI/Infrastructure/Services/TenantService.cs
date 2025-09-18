@@ -242,10 +242,10 @@ public class TenantService : ITenantService
         return tenants;
     }
 
-    public async Task<String> GeneratePassword()
+    public Task<String> GeneratePassword()
     {
         string genPassword =  Guid.NewGuid().ToString().Substring(1, 8);
-        return genPassword;
+        return Task.FromResult(genPassword);
     }
 
     public async Task<TenantDto> CreateAsync(CreateTenantDto createDto)
@@ -303,14 +303,51 @@ public class TenantService : ITenantService
         }
 
         // Check if tenant already exists for this user
-        var totalTenantsForUser = await _unitOfWork.Tenants.CountAsync(t => t.UserId == createDto.UserId);
-        var nonDeletedTenantsForUser = await _unitOfWork.Tenants.CountAsync(t => t.UserId == createDto.UserId && !t.IsDeleted);
-        Console.WriteLine($"DEBUG: TenantService.CreateAsync - UserId: {createDto.UserId}, Total tenants: {totalTenantsForUser}, Non-deleted: {nonDeletedTenantsForUser}");
+        var existingTenant = await _unitOfWork.Tenants.FirstOrDefaultAsync(t => t.UserId == createDto.UserId && !t.IsDeleted);
+        Console.WriteLine($"DEBUG: TenantService.CreateAsync - UserId: {createDto.UserId}, Existing tenant found: {existingTenant != null}");
         
-        var existingTenant = await _unitOfWork.Tenants.AnyAsync(t => t.UserId == createDto.UserId && !t.IsDeleted);
-        Console.WriteLine($"DEBUG: TenantService.CreateAsync - Existing non-deleted tenant found: {existingTenant}");
-        if (existingTenant)
-            throw new ArgumentException("Bu kullanıcı için zaten bir kiracı kaydı mevcut.");
+        if (existingTenant != null)
+        {
+            // If tenant already exists, update it with the new information instead of throwing error
+            Console.WriteLine($"DEBUG: TenantService.CreateAsync - Updating existing tenant ID: {existingTenant.Id}");
+            
+            // Update existing tenant with new data
+            existingTenant.PropertyId = createDto.PropertyId;
+            existingTenant.FirstName = createDto.FirstName;
+            existingTenant.LastName = createDto.LastName;
+            existingTenant.TcNumber = createDto.TcNumber;
+            existingTenant.TaxNumber = createDto.TaxNumber;
+            existingTenant.Phone = createDto.Phone;
+            existingTenant.Email = createDto.Email;
+            existingTenant.CompanyName = createDto.CompanyName;
+            existingTenant.EmergencyContact = createDto.EmergencyContact;
+            existingTenant.Photo = createDto.Photo;
+            existingTenant.UpdatedAt = DateTime.UtcNow;
+            
+            _unitOfWork.Tenants.Update(existingTenant);
+            await _unitOfWork.CompleteAsync();
+            
+            // Return the updated tenant as DTO
+            return new TenantDto
+            {
+                Id = existingTenant.Id,
+                UserId = existingTenant.UserId,
+                PropertyId = existingTenant.PropertyId,
+                PropertyTitle = existingTenant.PropertyId.HasValue ? 
+                    (await _unitOfWork.Properties.FirstOrDefaultAsync(p => p.Id == existingTenant.PropertyId.Value))?.Title ?? "" : "",
+                FirstName = existingTenant.FirstName,
+                LastName = existingTenant.LastName,
+                TcNumber = existingTenant.TcNumber,
+                TaxNumber = existingTenant.TaxNumber,
+                Phone = existingTenant.Phone,
+                Email = existingTenant.Email,
+                CompanyName = existingTenant.CompanyName,
+                EmergencyContact = existingTenant.EmergencyContact,
+                Photo = existingTenant.Photo,
+                CreatedAt = existingTenant.CreatedAt,
+                UpdatedAt = existingTenant.UpdatedAt
+            };
+        }
 
         var tenant = new Tenant
         {

@@ -6,7 +6,7 @@ namespace KiraTakip.Application.DTOs.Property;
 public class CreatePropertyDto
 {
     [Required(ErrorMessage = "Mülk sahibi seçilmelidir")]
-    public int OwnerId { get; set; }
+    public int OwnerId { get; set; } // This should be the UserId of the PropertyOwner
 
     [Required(ErrorMessage = "Başlık gereklidir")]
     [StringLength(200, ErrorMessage = "Başlık en fazla 200 karakter olabilir")]

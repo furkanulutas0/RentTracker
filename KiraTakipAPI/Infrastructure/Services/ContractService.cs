@@ -386,7 +386,7 @@ public class ContractService : IContractService
         await _unitOfWork.Contracts.AddAsync(contract);
         await _unitOfWork.CompleteAsync();
 
-        // Update tenant's property assignment if contract is active
+        // Update tenant's property assignment and property status if contract is active
         if (createDto.Status == ContractStatus.Active)
         {
             var tenant = await _unitOfWork.Tenants.GetByIdAsync(createDto.TenantId);
@@ -395,8 +395,18 @@ public class ContractService : IContractService
                 tenant.PropertyId = createDto.PropertyId;
                 tenant.UpdatedAt = DateTime.UtcNow;
                 _unitOfWork.Tenants.Update(tenant);
-                await _unitOfWork.CompleteAsync();
             }
+
+            // Update property status to Rented when contract becomes active
+            var property = await _unitOfWork.Properties.GetByIdAsync(createDto.PropertyId);
+            if (property != null)
+            {
+                property.Status = Core.Enums.PropertyStatus.Rented;
+                property.UpdatedAt = DateTime.UtcNow;
+                _unitOfWork.Properties.Update(property);
+            }
+            
+            await _unitOfWork.CompleteAsync();
         }
 
         // Generate payment schedule for the contract duration
@@ -433,17 +443,35 @@ public class ContractService : IContractService
         if (oldStatus != updateDto.Status)
         {
             var tenant = await _unitOfWork.Tenants.GetByIdAsync(contract.TenantId);
+            var property = await _unitOfWork.Properties.GetByIdAsync(contract.PropertyId);
+            
             if (tenant != null)
             {
                 if (updateDto.Status == ContractStatus.Active && oldStatus != ContractStatus.Active)
                 {
                     // Assign tenant to property
                     tenant.PropertyId = contract.PropertyId;
+                    
+                    // Update property status to Rented
+                    if (property != null)
+                    {
+                        property.Status = Core.Enums.PropertyStatus.Rented;
+                        property.UpdatedAt = DateTime.UtcNow;
+                        _unitOfWork.Properties.Update(property);
+                    }
                 }
                 else if (updateDto.Status != ContractStatus.Active && oldStatus == ContractStatus.Active)
                 {
                     // Unassign tenant from property
                     tenant.PropertyId = null;
+                    
+                    // Update property status to Available
+                    if (property != null)
+                    {
+                        property.Status = Core.Enums.PropertyStatus.Available;
+                        property.UpdatedAt = DateTime.UtcNow;
+                        _unitOfWork.Properties.Update(property);
+                    }
                 }
                 
                 tenant.UpdatedAt = DateTime.UtcNow;
@@ -475,7 +503,7 @@ public class ContractService : IContractService
         contract.IsDeleted = true;
         contract.UpdatedAt = DateTime.UtcNow;
 
-        // If the contract was active, unassign tenant from property
+        // If the contract was active, unassign tenant from property and update property status
         if (contract.Status == ContractStatus.Active)
         {
             var tenant = await _unitOfWork.Tenants.GetByIdAsync(contract.TenantId);
@@ -485,6 +513,24 @@ public class ContractService : IContractService
                 tenant.UpdatedAt = DateTime.UtcNow;
                 _unitOfWork.Tenants.Update(tenant);
             }
+            
+            // Update property status to Available when active contract is deleted
+            var property = await _unitOfWork.Properties.GetByIdAsync(contract.PropertyId);
+            if (property != null)
+            {
+                property.Status = Core.Enums.PropertyStatus.Available;
+                property.UpdatedAt = DateTime.UtcNow;
+                _unitOfWork.Properties.Update(property);
+            }
+        }
+        // Remove Payments
+        try
+        {
+            await RemoveAllPaymentsByContractDeletion(contract.Id);
+        }
+        catch (Exception)
+        {
+            throw new ArgumentException("Ödemeler kaldırılırken bir hata oluştu!");
         }
 
         _unitOfWork.Contracts.Update(contract);
@@ -496,6 +542,56 @@ public class ContractService : IContractService
     public async Task<bool> ExistsAsync(int id)
     {
         return await _unitOfWork.Contracts.AnyAsync(c => c.Id == id && !c.IsDeleted);
+    }
+
+    /// <summary>
+    /// Automatically expire contracts that have passed their end date
+    /// This method should be called by a background service or scheduled job
+    /// </summary>
+    public async Task<int> ProcessExpiredContractsAsync()
+    {
+        var expiredContracts = await _unitOfWork.Contracts.GetQueryable()
+            .Where(c => c.Status == ContractStatus.Active && 
+                       c.EndDate < DateTime.UtcNow && 
+                       !c.IsDeleted)
+            .ToListAsync();
+
+        int processedCount = 0;
+
+        foreach (var contract in expiredContracts)
+        {
+            // Update contract status to Expired
+            contract.Status = ContractStatus.Expired;
+            contract.UpdatedAt = DateTime.UtcNow;
+            _unitOfWork.Contracts.Update(contract);
+
+            // Unassign tenant from property
+            var tenant = await _unitOfWork.Tenants.GetByIdAsync(contract.TenantId);
+            if (tenant != null)
+            {
+                tenant.PropertyId = null;
+                tenant.UpdatedAt = DateTime.UtcNow;
+                _unitOfWork.Tenants.Update(tenant);
+            }
+
+            // Update property status to Available
+            var property = await _unitOfWork.Properties.GetByIdAsync(contract.PropertyId);
+            if (property != null)
+            {
+                property.Status = Core.Enums.PropertyStatus.Available;
+                property.UpdatedAt = DateTime.UtcNow;
+                _unitOfWork.Properties.Update(property);
+            }
+
+            processedCount++;
+        }
+
+        if (processedCount > 0)
+        {
+            await _unitOfWork.CompleteAsync();
+        }
+
+        return processedCount;
     }
 
     public async Task<bool> RenewContractAsync(int contractId, DateTime newEndDate, decimal? newMonthlyRent = null)
@@ -514,6 +610,15 @@ public class ContractService : IContractService
         }
         contract.Status = ContractStatus.Active;
         contract.UpdatedAt = DateTime.UtcNow;
+
+        // Update property status to Rented when contract is renewed (becomes active)
+        var property = await _unitOfWork.Properties.GetByIdAsync(contract.PropertyId);
+        if (property != null)
+        {
+            property.Status = Core.Enums.PropertyStatus.Rented;
+            property.UpdatedAt = DateTime.UtcNow;
+            _unitOfWork.Properties.Update(property);
+        }
 
         _unitOfWork.Contracts.Update(contract);
         await _unitOfWork.CompleteAsync();
@@ -537,7 +642,7 @@ public class ContractService : IContractService
         contract.Status = ContractStatus.Terminated;
         contract.UpdatedAt = DateTime.UtcNow;
 
-        // Unassign tenant from property
+        // Unassign tenant from property and update property status
         var tenant = await _unitOfWork.Tenants.GetByIdAsync(contract.TenantId);
         if (tenant != null)
         {
@@ -545,9 +650,45 @@ public class ContractService : IContractService
             tenant.UpdatedAt = DateTime.UtcNow;
             _unitOfWork.Tenants.Update(tenant);
         }
+        
+        // Update property status to Available when contract is terminated
+        var property = await _unitOfWork.Properties.GetByIdAsync(contract.PropertyId);
+        if (property != null)
+        {
+            property.Status = Core.Enums.PropertyStatus.Available;
+            property.UpdatedAt = DateTime.UtcNow;
+            _unitOfWork.Properties.Update(property);
+        }
 
         _unitOfWork.Contracts.Update(contract);
         await _unitOfWork.CompleteAsync();
+
+        return true;
+    }
+
+    private async Task<bool> RemoveAllPaymentsByContractDeletion(int contractId)
+    {
+        var contract = await _unitOfWork.Contracts.GetByIdAsync(contractId);
+
+        if (!contract.IsDeleted)
+        {
+            return false;
+        }
+
+        var paymentsByContracts = await _unitOfWork.Payments.GetQueryable()
+            .Where(p => p.ContractId == contractId && !p.IsDeleted)
+            .ToListAsync();
+
+        if (paymentsByContracts.Any())
+        {
+            foreach (var payment in paymentsByContracts)
+            {
+                payment.IsDeleted = true;
+                payment.UpdatedAt = DateTime.UtcNow;
+                _unitOfWork.Payments.Update(payment); // Update each payment individually
+            }
+            await _unitOfWork.CompleteAsync();
+        }
 
         return true;
     }

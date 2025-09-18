@@ -6,6 +6,7 @@ import { DashboardLayout } from "@/components/layout/dashboard-layout";
 import { Button } from "@/components/ui/button";
 import { useAuthStore } from "@/store/auth-store";
 import { propertyApi, type PropertyDto } from "@/lib/api/property";
+import { contractApi, type ContractDto } from "@/lib/api/contract";
 import {
   ArrowLeft,
   Edit,
@@ -31,7 +32,9 @@ export default function PropertyDetailPage({
   const router = useRouter();
   const { token } = useAuthStore();
   const [property, setProperty] = useState<PropertyDto | null>(null);
+  const [activeContract, setActiveContract] = useState<ContractDto | null>(null);
   const [loading, setLoading] = useState(true);
+  const [contractLoading, setContractLoading] = useState(true);
   const [deleting, setDeleting] = useState(false);
   const [navigatingTo, setNavigatingTo] = useState<string | null>(null);
 
@@ -53,7 +56,21 @@ export default function PropertyDetailPage({
       }
     };
 
+    const loadActiveContract = async () => {
+      try {
+        setContractLoading(true);
+        const contract = await contractApi.getActiveContractByProperty(token, propertyId);
+        setActiveContract(contract);
+      } catch (error) {
+        console.error("Error loading active contract:", error);
+        setActiveContract(null);
+      } finally {
+        setContractLoading(false);
+      }
+    };
+
     loadProperty();
+    loadActiveContract();
   }, [token, propertyId, router]);
 
   const handleDelete = async () => {
@@ -164,10 +181,20 @@ export default function PropertyDetailPage({
               className={`inline-flex items-center rounded-full px-3 py-1 text-sm font-medium ${
                 property.status === 0
                   ? "bg-green-100 text-green-800"
-                  : "bg-gray-100 text-gray-800"
+                  : property.status === 1
+                  ? "bg-blue-100 text-blue-800"
+                  : property.status === 2
+                  ? "bg-yellow-100 text-yellow-800"
+                  : "bg-red-100 text-red-800"
               }`}
             >
-              {property.status === 0 ? "Aktif" : "Pasif"}
+              {property.status === 0 
+                ? "Müsait" 
+                : property.status === 1 
+                ? "Kiralanmış" 
+                : property.status === 2 
+                ? "Boş" 
+                : "Bakımda"}
             </div>
           </div>
 
@@ -198,11 +225,87 @@ export default function PropertyDetailPage({
                     <FileCheck className="text-muted-foreground h-5 w-5" />
                     <div>
                       <p className="text-muted-foreground text-sm">Sözleşme Durumu</p>
-                      <p className="font-medium">{property.status === 0 ? "Yok" : "Var"}</p>
+                      <p className="font-medium">
+                        {contractLoading ? (
+                          <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-current"></div>
+                        ) : activeContract ? (
+                          "Aktif Sözleşme Var"
+                        ) : (
+                          "Sözleşme Yok"
+                        )}
+                      </p>
                     </div>
                   </div>
                 </div>
               </div>
+
+              {/* Contract Information */}
+              {!contractLoading && activeContract && (
+                <div className="bg-white rounded-lg p-6 shadow-lg">
+                  <div className="flex items-center justify-between mb-4">
+                    <h2 className="text-xl font-semibold">Aktif Sözleşme</h2>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => handleNavigation(`/contracts/${activeContract.id}`)}
+                      disabled={navigatingTo === `/contracts/${activeContract.id}`}
+                    >
+                      {navigatingTo === `/contracts/${activeContract.id}` ? (
+                        <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-current mr-2"></div>
+                      ) : (
+                        <FileCheck className="mr-2 h-4 w-4" />
+                      )}
+                      Detayları Gör
+                    </Button>
+                  </div>
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <div>
+                      <p className="text-muted-foreground text-sm">Kiracı</p>
+                      <p className="font-medium">{activeContract.tenantName}</p>
+                    </div>
+                    <div>
+                      <p className="text-muted-foreground text-sm">Aylık Kira</p>
+                      <p className="font-medium">₺{activeContract.monthlyRent.toLocaleString('tr-TR')}</p>
+                    </div>
+                    <div>
+                      <p className="text-muted-foreground text-sm">Başlangıç Tarihi</p>
+                      <p className="font-medium">
+                        {new Date(activeContract.startDate).toLocaleDateString('tr-TR')}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-muted-foreground text-sm">Bitiş Tarihi</p>
+                      <p className="font-medium">
+                        {new Date(activeContract.endDate).toLocaleDateString('tr-TR')}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-muted-foreground text-sm">Depozito</p>
+                      <p className="font-medium">₺{activeContract.deposit.toLocaleString('tr-TR')}</p>
+                    </div>
+                    <div>
+                      <p className="text-muted-foreground text-sm">Durum</p>
+                      <div className={`inline-flex items-center rounded-full px-2 py-1 text-xs font-medium ${
+                        activeContract.status === 1
+                          ? "bg-green-100 text-green-800"
+                          : activeContract.status === 0
+                          ? "bg-gray-100 text-gray-800"
+                          : activeContract.status === 2
+                          ? "bg-red-100 text-red-800"
+                          : "bg-yellow-100 text-yellow-800"
+                      }`}>
+                        {activeContract.status === 1 
+                          ? "Aktif" 
+                          : activeContract.status === 0 
+                          ? "Taslak" 
+                          : activeContract.status === 2 
+                          ? "Süresi Dolmuş" 
+                          : "Feshedilmiş"}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
 
               {/* Description */}
               {property.description && (
@@ -229,21 +332,29 @@ export default function PropertyDetailPage({
               <div className="bg-white rounded-lg p-6 shadow-lg">
                 <h2 className="mb-4 text-xl font-semibold">Fiyat Bilgileri</h2>
                 <div className="space-y-4">
-                  <div>
-                    <p className="text-muted-foreground text-sm">Aylık Kira</p>
-                    <p className="text-primary text-2xl font-bold">
-                      {/* TODO: Aylık kira eklenecek */}
-                      ₺200
-                    </p>
-                  </div>
+                  {!contractLoading && activeContract ? (
+                    <>
+                      <div>
+                        <p className="text-muted-foreground text-sm">Aylık Kira</p>
+                        <p className="text-primary text-2xl font-bold">
+                          ₺{activeContract.monthlyRent.toLocaleString('tr-TR')}
+                        </p>
+                      </div>
 
-                  <div>
-                    <p className="text-muted-foreground text-sm">Depozito</p>
-                    <p className="text-lg font-semibold">
-                      {/* TODO: Depozito eklenecek */}
-                      ₺200
-                    </p>
-                  </div>
+                      <div>
+                        <p className="text-muted-foreground text-sm">Depozito</p>
+                        <p className="text-lg font-semibold">
+                          ₺{activeContract.deposit.toLocaleString('tr-TR')}
+                        </p>
+                      </div>
+                    </>
+                  ) : (
+                    <div className="text-center py-4">
+                      <p className="text-muted-foreground text-sm">
+                        Bu mülk için aktif sözleşme bulunmuyor
+                      </p>
+                    </div>
+                  )}
                 </div>
               </div>
 
@@ -276,18 +387,33 @@ export default function PropertyDetailPage({
 
               {/* Actions */}
               <div className="space-y-3">
-                <Button
-                  className="w-full flex items-center gap-2"
-                  onClick={() => handleNavigation(`/contracts/create?propertyId=${property.id}`)}
-                  disabled={navigatingTo === `/contracts/create?propertyId=${property.id}`}
-                >
-                  {navigatingTo === `/contracts/create?propertyId=${property.id}` ? (
-                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
-                  ) : (
-                    <FileCheck className="h-4 w-4" />
-                  )}
-                  Sözleşme Oluştur
-                </Button>
+                {!contractLoading && activeContract ? (
+                  <Button
+                    className="w-full flex items-center gap-2"
+                    onClick={() => handleNavigation(`/contracts/${activeContract.id}`)}
+                    disabled={navigatingTo === `/contracts/${activeContract.id}`}
+                  >
+                    {navigatingTo === `/contracts/${activeContract.id}` ? (
+                      <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
+                    ) : (
+                      <FileCheck className="h-4 w-4" />
+                    )}
+                    Sözleşme Detayları
+                  </Button>
+                ) : (
+                  <Button
+                    className="w-full flex items-center gap-2"
+                    onClick={() => handleNavigation(`/contracts/create?propertyId=${property.id}`)}
+                    disabled={navigatingTo === `/contracts/create?propertyId=${property.id}`}
+                  >
+                    {navigatingTo === `/contracts/create?propertyId=${property.id}` ? (
+                      <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
+                    ) : (
+                      <FileCheck className="h-4 w-4" />
+                    )}
+                    Sözleşme Oluştur
+                  </Button>
+                )}
                 <Button
                   variant="outline"
                   className="w-full flex items-center gap-2"

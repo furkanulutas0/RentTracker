@@ -6,6 +6,7 @@ using KiraTakip.Application.DTOs.Common;
 using KiraTakip.Core.Entities;
 using KiraTakip.Core.Interfaces;
 using KiraTakip.Core.Enums;
+using Microsoft.EntityFrameworkCore.InMemory.Query.Internal;
 
 namespace KiraTakip.Infrastructure.Services
 {
@@ -528,5 +529,7 @@ namespace KiraTakip.Infrastructure.Services
                 PropertyTitle = p.Contract.Property.Title
             });
         }
+
+
     }
 }

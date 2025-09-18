@@ -34,6 +34,7 @@ export default function PropertiesPage() {
         pageSize,
         searchTerm || undefined
       )
+      console.log(response.items)
       setProperties(response.items)
       setTotalPages(response.totalPages)
     } catch (error) {

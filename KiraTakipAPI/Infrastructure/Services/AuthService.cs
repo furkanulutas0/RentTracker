@@ -50,7 +50,7 @@ public class AuthService : IAuthService
     {
         // Check if user already exists
         var existingUser = await _unitOfWork.Users.FirstOrDefaultAsync(u => u.Email == registerDto.Email);
-        if (existingUser != null)
+        if (existingUser != null && existingUser.IsDeleted != false)
         {
             return null;
         }
@@ -82,6 +82,18 @@ public class AuthService : IAuthService
         // Create role-specific entity
         switch (registerDto.Role)
         {
+            case UserRole.Admin:
+                var adminOwner = new PropertyOwner
+                {
+                    UserId = user.Id,
+                    CompanyName = registerDto.CompanyName,
+                    TaxNumber = registerDto.TaxNumber,
+                    Phone = registerDto.PhoneNumber ?? string.Empty,
+                    Address = registerDto.Address ?? string.Empty,
+                    CreatedAt = DateTime.UtcNow
+                };
+                await _unitOfWork.PropertyOwners.AddAsync(adminOwner);
+                break;
             case UserRole.PropertyOwner:
                 var propertyOwner = new PropertyOwner
                 {
@@ -96,19 +108,8 @@ public class AuthService : IAuthService
                 break;
 
             case UserRole.Tenant:
-                var tenant = new Tenant
-                {
-                    UserId = user.Id,
-                    FirstName = registerDto.FirstName,
-                    LastName = registerDto.LastName,
-                    TcNumber = registerDto.TcNumber,
-                    TaxNumber = registerDto.TaxNumber,
-                    Phone = registerDto.PhoneNumber ?? string.Empty,
-                    Email = registerDto.Email,
-                    EmergencyContact = registerDto.EmergencyContact,
-                    CreatedAt = DateTime.UtcNow
-                };
-                await _unitOfWork.Tenants.AddAsync(tenant);
+                // Don't create Tenant entity here - let TenantService handle tenant creation
+                // This prevents duplicate tenant creation issues
                 break;
         }
 

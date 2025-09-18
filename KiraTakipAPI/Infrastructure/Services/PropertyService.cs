@@ -175,14 +175,14 @@ public class PropertyService : IPropertyService
 
     public async Task<PropertyDto> CreateAsync(CreatePropertyDto createDto)
     {
-        // Verify that the owner exists
-        var ownerExists = await _unitOfWork.PropertyOwners.AnyAsync(o => o.Id == createDto.OwnerId);
-        if (!ownerExists)
-            throw new ArgumentException("Belirtilen mülk sahibi bulunamadı.");
+        // Find the PropertyOwner by UserId (since frontend likely sends UserId as OwnerId)
+        var propertyOwner = await _unitOfWork.PropertyOwners.FirstOrDefaultAsync(po => po.UserId == createDto.OwnerId && !po.IsDeleted);
+        if (propertyOwner == null)
+            throw new ArgumentException("Belirtilen kullanıcı için mülk sahibi kaydı bulunamadı.");
 
         var property = new Property
         {
-            OwnerId = createDto.OwnerId,
+            OwnerId = propertyOwner.Id, // Use the actual PropertyOwner.Id, not UserId
             Title = createDto.Title,
             Address = createDto.Address,
             PropertyType = createDto.PropertyType,

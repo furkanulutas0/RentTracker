@@ -20,4 +20,5 @@ public interface IContractService
     Task<bool> ExistsAsync(int id);
     Task<bool> RenewContractAsync(int contractId, DateTime newEndDate, decimal? newMonthlyRent = null);
     Task<bool> TerminateContractAsync(int contractId, DateTime terminationDate);
+    Task<int> ProcessExpiredContractsAsync();
 }

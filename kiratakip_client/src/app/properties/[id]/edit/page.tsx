@@ -217,18 +217,31 @@ export default function EditPropertyPage({ params }: EditPropertyPageProps) {
 
                 <div>
                   <Label htmlFor="status">Mülk Durumu *</Label>
-                  <select
-                    id="status"
-                    name="status"
-                    value={formData.status}
-                    onChange={handleInputChange}
-                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                    required
-                  >
-                    {propertyStatuses.map(status => (
-                      <option key={status.value} value={status.value}>{status.label}</option>
-                    ))}
-                  </select>
+                  {formData.status === 1 ? (
+                    <div className="flex h-10 w-full rounded-md border border-input bg-muted px-3 py-2 text-sm">
+                      <span className="text-muted-foreground">
+                        Kiralanmış (Sözleşme ile otomatik ayarlandı)
+                      </span>
+                    </div>
+                  ) : (
+                    <select
+                      id="status"
+                      name="status"
+                      value={formData.status}
+                      onChange={handleInputChange}
+                      className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                      required
+                    >
+                      {propertyStatuses.filter(status => status.value !== 1).map(status => (
+                        <option key={status.value} value={status.value}>{status.label}</option>
+                      ))}
+                    </select>
+                  )}
+                  {formData.status === 1 && (
+                    <p className="text-xs text-muted-foreground mt-1">
+                      Kiralanmış durumu sadece aktif sözleşme ile değiştirilebilir.
+                    </p>
+                  )}
                 </div>
               </div>
             </div>

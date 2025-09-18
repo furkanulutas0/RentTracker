@@ -137,6 +137,21 @@ class ContractApiClient extends BaseApiClient {
       headers: this.getAuthHeaders(token),
     })
   }
+
+  async getActiveContractByProperty(token: string, propertyId: number): Promise<ContractDto | null> {
+    try {
+      return this.makeRequest<ContractDto>(`/api/contract/property/${propertyId}/active`, {
+        method: "GET",
+        headers: this.getAuthHeaders(token),
+      })
+    } catch (error: any) {
+      // If 404, return null (no active contract)
+      if (error.status === 404) {
+        return null
+      }
+      throw error
+    }
+  }
 }
 
 export const contractApi = new ContractApiClient(API_BASE_URL)
