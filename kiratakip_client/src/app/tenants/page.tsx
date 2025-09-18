@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input"
 import { useAuthStore } from "@/store/auth-store"
 import { tenantApi, type TenantSummaryDto } from "@/lib/api/tenant"
 import { useToast } from "@/lib/hooks/use-toast"
-import { Plus, Search, Users, Mail, Phone, Eye, Edit, Trash2 } from "lucide-react"
+import { Plus, Search, Users, Mail, Phone, Eye, Edit, Trash2, FileText, User } from "lucide-react"
 
 export default function TenantsPage() {
   const router = useRouter()
@@ -78,11 +78,16 @@ export default function TenantsPage() {
         <div className="flex flex-col gap-6">
           {/* Header */}
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-            <div>
-              <h1 className="text-3xl font-bold tracking-tight">Kiracılar</h1>
-              <p className="text-muted-foreground">
-                Kiracı bilgilerini yönetin ve görüntüleyin.
-              </p>
+          <div className="flex items-center gap-3">
+              <div className="p-2 bg-primary/10 rounded-lg">
+                <User className="w-6 h-6 text-primary" />
+              </div>
+              <div>
+                <h1 className="text-3xl font-bold tracking-tight">Kiracılar</h1>
+                <p className="text-muted-foreground">
+                  Kiracı bilgilerini yönetin ve görüntüleyin.
+                </p>
+              </div>
             </div>
             <Button
               onClick={() => router.push("/tenants/create")}

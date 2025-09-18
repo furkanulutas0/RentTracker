@@ -77,7 +77,7 @@ export default function TenantDetailPage({ params }: TenantDetailPageProps) {
   return (
     <DashboardLayout>
       <div className="p-6 lg:p-8">
-        <div className="max-w-4xl mx-auto">
+        <div className="max-w-8xl mx-auto">
           {/* Header */}
           <div className="flex items-center justify-between mb-6">
             <div className="flex items-center gap-4">
@@ -137,7 +137,7 @@ export default function TenantDetailPage({ params }: TenantDetailPageProps) {
                     <User className="w-5 h-5 text-muted-foreground" />
                     <div>
                       <p className="text-sm text-muted-foreground">T.C. Kimlik No</p>
-                      <p className="font-medium">{tenant.identityNumber}</p>
+                      <p className="font-medium">{tenant.tcNumber}</p>
                     </div>
                   </div>
 
@@ -146,7 +146,7 @@ export default function TenantDetailPage({ params }: TenantDetailPageProps) {
                     <div>
                       <p className="text-sm text-muted-foreground">Doğum Tarihi</p>
                       <p className="font-medium">
-                        {new Date(tenant.dateOfBirth).toLocaleDateString('tr-TR')}
+                        {new Date(tenant.taxNumber).toLocaleDateString('tr-TR')}
                       </p>
                     </div>
                   </div>
@@ -169,33 +169,33 @@ export default function TenantDetailPage({ params }: TenantDetailPageProps) {
                     <Phone className="w-5 h-5 text-muted-foreground" />
                     <div>
                       <p className="text-sm text-muted-foreground">Telefon</p>
-                      <p className="font-medium">{tenant.phoneNumber}</p>
+                      <p className="font-medium">{tenant.phone}</p>
                     </div>
                   </div>
                 </div>
               </div>
 
               {/* Emergency Contact */}
-              {(tenant.emergencyContactName || tenant.emergencyContactPhone) && (
+              {(tenant.emergencyContact) && (
                 <div className="rounded-lg bg-white shadow-lg p-6">
                   <h2 className="text-xl font-semibold mb-4">Acil Durum İletişim</h2>
                   <div className="grid gap-4 sm:grid-cols-2">
-                    {tenant.emergencyContactName && (
+                    {tenant.emergencyContact && (
                       <div className="flex items-center gap-3">
                         <Users className="w-5 h-5 text-muted-foreground" />
                         <div>
                           <p className="text-sm text-muted-foreground">Acil Durum Kişisi</p>
-                          <p className="font-medium">{tenant.emergencyContactName}</p>
+                          <p className="font-medium">{tenant.emergencyContact}</p>
                         </div>
                       </div>
                     )}
                     
-                    {tenant.emergencyContactPhone && (
+                    {tenant.emergencyContact && (
                       <div className="flex items-center gap-3">
                         <Phone className="w-5 h-5 text-muted-foreground" />
                         <div>
                           <p className="text-sm text-muted-foreground">Acil Durum Telefon</p>
-                          <p className="font-medium">{tenant.emergencyContactPhone}</p>
+                          <p className="font-medium">{tenant.emergencyContact}</p>
                         </div>
                       </div>
                     )}

@@ -119,7 +119,7 @@ export default function PropertyDetailPage({
   return (
     <DashboardLayout>
       <div className="p-6 lg:p-8">
-        <div className="mx-auto max-w-4xl">
+        <div className="mx-auto max-w-8xl">
           {/* Header */}
           <div className="mb-6 flex items-center justify-between">
             <div className="flex items-center gap-4">

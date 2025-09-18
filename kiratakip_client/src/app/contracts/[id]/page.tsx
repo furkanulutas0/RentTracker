@@ -24,16 +24,16 @@ const statusLabels = {
 }
 
 const paymentStatusLabels = {
-  [PaymentStatus.Pending]: "Pending",
-  [PaymentStatus.Paid]: "Paid",
-  [PaymentStatus.Late]: "Overdue",
-  [PaymentStatus.Partial]: "Partial",
+  [PaymentStatus.Pending]: "Bekliyor",
+  [PaymentStatus.Paid]: "Ödendi",
+  [PaymentStatus.Late]: "Gecikmiş",
+  [PaymentStatus.Partial]: "Kısmi",
 }
 
 const paymentMethodLabels = {
-  [PaymentMethod.BankTransfer]: "Bank Transfer",
-  [PaymentMethod.Cash]: "Cash",
-  [PaymentMethod.Other]: "TBD", // To Be Determined
+  [PaymentMethod.BankTransfer]: "Banka Havalesi",
+  [PaymentMethod.Cash]: "Nakit",
+  [PaymentMethod.Other]: "Belirlenecek",
 }
 
 const paymentStatusColors = {
@@ -67,7 +67,7 @@ export default function ContractDetailPage({ params }: ContractDetailPageProps) 
         const data = await contractApi.getContractById(token, contractId)
         setContract(data)
       } catch (error) {
-        console.error("Error loading contract:", error)
+        console.error("Sözleşme yüklenirken hata:", error)
         router.push("/contracts")
       } finally {
         setLoading(false)
@@ -80,7 +80,7 @@ export default function ContractDetailPage({ params }: ContractDetailPageProps) 
         const response = await paymentApi.getPayments(token, 1, 100, undefined, contractId)
         setPayments(response.items)
       } catch (error) {
-        console.error("Error loading payments:", error)
+        console.error("Ödemeler yüklenirken hata:", error)
       } finally {
         setPaymentsLoading(false)
       }
@@ -98,7 +98,7 @@ export default function ContractDetailPage({ params }: ContractDetailPageProps) 
         await contractApi.deleteContract(token, contract.id)
         router.push("/contracts")
       } catch (error) {
-        console.error("Error deleting contract:", error)
+        console.error("Sözleşme silinirken hata:", error)
         alert("Sözleşme silinirken bir hata oluştu.")
       }
     }
@@ -110,11 +110,10 @@ export default function ContractDetailPage({ params }: ContractDetailPageProps) 
     if (confirm("Bu sözleşmeyi sonlandırmak istediğinizden emin misiniz?")) {
       try {
         await contractApi.terminateContract(token, contract.id)
-        // Reload contract to get updated status
-        const updatedContract = await contractApi.getContractById(token, contract.id)
+        const updatedContract = await contractApi.getContractById(token, contractId)
         setContract(updatedContract)
       } catch (error) {
-        console.error("Error terminating contract:", error)
+        console.error("Sözleşme sonlandırılırken hata:", error)
         alert("Sözleşme sonlandırılırken bir hata oluştu.")
       }
     }
@@ -172,44 +171,34 @@ export default function ContractDetailPage({ params }: ContractDetailPageProps) 
           </div>
 
           <div className="grid gap-6 lg:grid-cols-3">
-            {/* Left Column - Lease Overview & Payment History */}
             <div className="lg:col-span-2 space-y-6">
-              {/* Lease Overview */}
-              <div className="bg-white rounded-lg shadow-sm border p-6">
-                <h2 className="text-lg font-semibold mb-6 text-gray-900">Lease Overview</h2>
+              <div className="bg-white rounded-xl shadow-lg p-6">
+                <h2 className="text-lg font-semibold mb-6 text-gray-900">Kira Genel Bakış</h2>
                 
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-6">
                   <div>
-                    <p className="text-sm text-gray-500 mb-1">Start Date</p>
+                    <p className="text-sm text-gray-500 mb-1">Başlangıç Tarihi</p>
                     <p className="font-medium text-gray-900">
-                      {new Date(contract.startDate).toLocaleDateString('en-US', { 
-                        month: 'short', 
-                        day: 'numeric', 
-                        year: 'numeric' 
-                      })}
+                      {new Date(contract.startDate).toLocaleDateString('tr-TR')}
                     </p>
                   </div>
                   
                   <div>
-                    <p className="text-sm text-gray-500 mb-1">End Date</p>
+                    <p className="text-sm text-gray-500 mb-1">Bitiş Tarihi</p>
                     <p className="font-medium text-gray-900">
-                      {new Date(contract.endDate).toLocaleDateString('en-US', { 
-                        month: 'short', 
-                        day: 'numeric', 
-                        year: 'numeric' 
-                      })}
+                      {new Date(contract.endDate).toLocaleDateString('tr-TR')}
                     </p>
                   </div>
                   
                   <div>
-                    <p className="text-sm text-gray-500 mb-1">Rent</p>
+                    <p className="text-sm text-gray-500 mb-1">Kira</p>
                     <p className="font-medium text-gray-900">
-                      ₺{(contract.monthlyRent || 0).toLocaleString()}/mo
+                      ₺{(contract.monthlyRent || 0).toLocaleString()}/ay
                     </p>
                   </div>
                   
                   <div>
-                    <p className="text-sm text-gray-500 mb-1">Deposit</p>
+                    <p className="text-sm text-gray-500 mb-1">Depozito</p>
                     <p className="font-medium text-gray-900">
                       ₺{(contract.deposit || 0).toLocaleString()}
                     </p>
@@ -218,35 +207,27 @@ export default function ContractDetailPage({ params }: ContractDetailPageProps) 
 
                 <div className="grid grid-cols-2 gap-6">
                   <div>
-                    <p className="text-sm text-gray-500 mb-1">Lease Type</p>
-                    <p className="font-medium text-gray-900">Fixed Term</p>
+                    <p className="text-sm text-gray-500 mb-1">Kira Tipi</p>
+                    <p className="font-medium text-gray-900">Belirli Süreli</p>
                   </div>
                   
                   <div>
-                    <p className="text-sm text-gray-500 mb-1">Status</p>
-                    <span className={`inline-flex items-center px-2 py-1 rounded text-xs font-medium ${
-                      contract.status === ContractStatus.Active ? 'bg-green-100 text-green-800' :
-                      contract.status === ContractStatus.Expired ? 'bg-red-100 text-red-800' :
-                      contract.status === ContractStatus.Terminated ? 'bg-orange-100 text-orange-800' :
-                      'bg-gray-100 text-gray-800'
-                    }`}>
-                      {contract.status === ContractStatus.Active ? 'Active' :
-                       contract.status === ContractStatus.Expired ? 'Expired' :
-                       contract.status === ContractStatus.Terminated ? 'Terminated' : 'Draft'}
+                    <p className="text-sm text-gray-500 mb-1">Durum</p>
+                    <span className={`inline-flex items-center px-2 py-1 rounded text-xs font-medium ${statusColors[contract.status]}`}>
+                      {statusLabels[contract.status]}
                     </span>
                   </div>
                 </div>
               </div>
 
-              {/* Payment History */}
-              <div className="bg-white rounded-lg shadow-sm border p-6">
+              <div className="bg-white rounded-xl shadow-lg p-6">
                 <div className="flex items-center justify-between mb-6">
-                  <h2 className="text-lg font-semibold text-gray-900">Payment History</h2>
+                  <h2 className="text-lg font-semibold text-gray-900">Ödeme Geçmişi</h2>
                   <Button
                     onClick={() => router.push(`/payments/create?contractId=${contract.id}`)}
                     className="bg-blue-600 hover:bg-blue-700 text-white text-sm px-4 py-2 rounded transition-colors duration-200"
                   >
-                    + Log Payment
+                    + Ödeme Ekle
                   </Button>
                 </div>
 
@@ -254,12 +235,12 @@ export default function ContractDetailPage({ params }: ContractDetailPageProps) 
                   <table className="w-full">
                     <thead>
                       <tr className="border-b border-gray-200">
-                        <th className="pb-3 text-left text-sm font-medium text-gray-500">Due Date</th>
-                        <th className="pb-3 text-left text-sm font-medium text-gray-500">Paid Date</th>
-                        <th className="pb-3 text-left text-sm font-medium text-gray-500">Amount Due</th>
-                        <th className="pb-3 text-left text-sm font-medium text-gray-500">Amount Paid</th>
-                        <th className="pb-3 text-left text-sm font-medium text-gray-500">Status</th>
-                        <th className="pb-3 text-left text-sm font-medium text-gray-500">Actions</th>
+                        <th className="pb-3 text-left text-sm font-medium text-gray-500">Vade Tarihi</th>
+                        <th className="pb-3 text-left text-sm font-medium text-gray-500">Ödenme Tarihi</th>
+                        <th className="pb-3 text-left text-sm font-medium text-gray-500">Ödenecek Tutar</th>
+                        <th className="pb-3 text-left text-sm font-medium text-gray-500">Ödenen Tutar</th>
+                        <th className="pb-3 text-left text-sm font-medium text-gray-500">Durum</th>
+                        <th className="pb-3 text-left text-sm font-medium text-gray-500">İşlemler</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-100">
@@ -282,19 +263,11 @@ export default function ContractDetailPage({ params }: ContractDetailPageProps) 
                         payments.map((payment) => (
                           <tr key={payment.id} className="hover:bg-gray-50">
                             <td className="py-4 text-sm text-gray-900">
-                              {new Date(payment.dueDate).toLocaleDateString('en-US', { 
-                                month: 'short', 
-                                day: 'numeric', 
-                                year: 'numeric' 
-                              })}
+                              {new Date(payment.dueDate).toLocaleDateString('tr-TR')}
                             </td>
                             <td className="py-4 text-sm text-gray-900">
                               {payment.status === PaymentStatus.Paid && payment.paymentDate ? 
-                                new Date(payment.paymentDate).toLocaleDateString('en-US', { 
-                                  month: 'short', 
-                                  day: 'numeric', 
-                                  year: 'numeric' 
-                                }) : 
+                                new Date(payment.paymentDate).toLocaleDateString('tr-TR') : 
                                 <span className="text-gray-500">-</span>
                               }
                             </td>
@@ -318,7 +291,7 @@ export default function ContractDetailPage({ params }: ContractDetailPageProps) 
                                 className="text-blue-600 hover:text-blue-800 text-sm p-0 h-auto"
                                 onClick={() => router.push(`/payments/${payment.id}`)}
                               >
-                                View
+                                Görüntüle
                               </Button>
                             </td>
                           </tr>
@@ -330,11 +303,9 @@ export default function ContractDetailPage({ params }: ContractDetailPageProps) 
               </div>
             </div>
 
-            {/* Right Column - Progress & Info Cards */}
             <div className="space-y-6">
-              {/* Rent Payment Progress */}
-              <div className="bg-white rounded-lg shadow-sm border p-6">
-                <h3 className="text-lg font-semibold mb-4 text-gray-900">Rent Payment Progress</h3>
+              <div className="bg-white rounded-xl shadow-lg p-6">
+                <h3 className="text-lg font-semibold mb-4 text-gray-900">Kira Ödeme İlerlemesi</h3>
                 
                 {paymentsLoading ? (
                   <div className="flex items-center justify-center py-4">
@@ -363,14 +334,14 @@ export default function ContractDetailPage({ params }: ContractDetailPageProps) 
                             </div>
                             <div className="flex justify-between items-center">
                               <span className="text-sm text-gray-600">
-                                {paidPayments} of {totalPayments} payments paid
+                                {totalPayments} ödemeden {paidPayments} tanesi yapıldı
                               </span>
                               <span className="text-sm font-semibold text-gray-900">
                                 {progressPercentage.toFixed(1)}%
                               </span>
                             </div>
                             <p className="text-sm text-gray-600 mt-2">
-                              ₺{totalPaid.toLocaleString()} paid of ₺{totalDue.toLocaleString()} total
+                              Toplam ₺{totalDue.toLocaleString()} tutarın ₺{totalPaid.toLocaleString()} kadarı ödendi
                             </p>
                           </>
                         )
@@ -380,9 +351,8 @@ export default function ContractDetailPage({ params }: ContractDetailPageProps) 
                 )}
               </div>
 
-              {/* Tenant Card */}
-              <div className="bg-white rounded-lg shadow-sm border p-6">
-                <h3 className="text-lg font-semibold mb-4 text-gray-900">Tenant</h3>
+              <div className="bg-white rounded-xl shadow-lg p-6">
+                <h3 className="text-lg font-semibold mb-4 text-gray-900">Kiracı</h3>
                 
                 <div className="flex items-start gap-3 mb-4">
                   <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
@@ -390,28 +360,27 @@ export default function ContractDetailPage({ params }: ContractDetailPageProps) 
                   </div>
                   <div>
                     <p className="font-medium text-gray-900">{contract.tenantName}</p>
-                    <p className="text-sm text-gray-500">Primary Tenant</p>
+                    <p className="text-sm text-gray-500">Birincil Kiracı</p>
                   </div>
                 </div>
 
                 <div className="space-y-2 text-sm">
                   <p className="text-gray-600">
-                    <span className="font-medium">Email:</span> {contract.tenantEmail}
+                    <span className="font-medium">E-posta:</span> {contract.tenantEmail}
                   </p>
                   <p className="text-gray-600">
-                    <span className="font-medium">Phone:</span> -
+                    <span className="font-medium">Telefon:</span> -
                   </p>
                 </div>
               </div>
 
-              {/* Property Card */}
-              <div className="bg-white rounded-lg shadow-sm border p-6">
-                <h3 className="text-lg font-semibold mb-4 text-gray-900">Property</h3>
+              <div className="bg-white rounded-xl shadow-lg p-6">
+                <h3 className="text-lg font-semibold mb-4 text-gray-900">Mülk</h3>
                 
                 <div className="mb-4">
                   <p className="font-medium text-gray-900 mb-1">{contract.propertyTitle}</p>
                   <p className="text-sm text-gray-600 mb-3">{contract.propertyAddress}</p>
-                  <p className="text-sm text-gray-600">2 Bed   1 Bath   950 sqft</p>
+                  <p className="text-sm text-gray-600">2 Oda 1 Banyo 90m²</p>
                 </div>
 
                 <Button
@@ -419,7 +388,7 @@ export default function ContractDetailPage({ params }: ContractDetailPageProps) 
                   className="text-blue-600 hover:text-blue-800 p-0 h-auto text-sm"
                   onClick={() => router.push(`/properties/${contract.propertyId}`)}
                 >
-                  View Property Details
+                  Mülk Detaylarını Görüntüle
                 </Button>
               </div>
             </div>

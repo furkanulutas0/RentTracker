@@ -92,7 +92,7 @@ export default function CreateTenantPage() {
   return (
     <DashboardLayout>
       <div className="p-6 lg:p-8">
-        <div className="max-w-4xl mx-auto">
+        <div className="max-w-7xl mx-auto">
           {/* Header */}
           <div className="flex items-center gap-4 mb-6">
             <Button

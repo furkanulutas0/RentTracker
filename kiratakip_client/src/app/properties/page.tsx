@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input"
 import { useAuthStore } from "@/store/auth-store"
 import { propertyApi, type PropertySummaryDto } from "@/lib/api/property"
 import { useToast } from "@/lib/hooks/use-toast"
-import { Plus, Search, Building2, MapPin, Eye, Edit, Trash2 } from "lucide-react"
+import { Plus, Search, Building2, MapPin, Eye, Edit, Trash2, Building } from "lucide-react"
 
 export default function PropertiesPage() {
   const router = useRouter()
@@ -89,11 +89,16 @@ export default function PropertiesPage() {
         <div className="flex flex-col gap-6">
           {/* Header */}
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-            <div>
-              <h1 className="text-3xl font-bold tracking-tight">Mülkler</h1>
-              <p className="text-muted-foreground">
-                Emlak portföyünüzü yönetin ve görüntüleyin.
-              </p>
+          <div className="flex items-center gap-3">
+              <div className="p-2 bg-primary/10 rounded-lg">
+                <Building className="w-6 h-6 text-primary" />
+              </div>
+              <div>
+                <h1 className="text-3xl font-bold tracking-tight">Mülkler</h1>
+                <p className="text-muted-foreground">
+                  Mülk bilgilerini yönetin ve görüntüleyin.
+                </p>
+              </div>
             </div>
             <Button
               onClick={() => handleNavigation("/properties/create")}
@@ -172,7 +177,7 @@ export default function PropertiesPage() {
                         ? "bg-green-100 text-green-800" 
                         : "bg-gray-100 text-gray-800"
                     }`}>
-                      {property.status === 0 ? "Aktif" : "Pasif"}
+                      {property.status === 1 ? "Aktif" : "Pasif"}
                     </div>
                   </div>
 

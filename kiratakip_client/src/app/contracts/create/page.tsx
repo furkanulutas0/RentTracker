@@ -234,7 +234,7 @@ export default function CreateContractPage() {
                     if (!selectedTenant) {
                       return (
                         <div className="mt-2 p-3 bg-red-100 rounded-md">
-                          <p className="text-sm text-red-600">Tenant not found (ID: {formData.tenantId})</p>
+                          <p className="text-sm text-red-600">Kiracı bulunamadı (ID: {formData.tenantId})</p>
                         </div>
                       )
                     }
@@ -244,11 +244,11 @@ export default function CreateContractPage() {
                         <div className="flex items-center gap-2 text-sm">
                           <User className="w-4 h-4" />
                           <span className="font-medium">
-                            {selectedTenant.fullName || `${selectedTenant.firstName} ${selectedTenant.lastName}` || 'Name not available'}
+                            {selectedTenant.fullName || `${selectedTenant.firstName} ${selectedTenant.lastName}` || 'İsim mevcut değil'}
                           </span>
                         </div>
                         <p className="text-xs text-muted-foreground mt-1">
-                          {selectedTenant.phone || 'No phone'} • {selectedTenant.email || 'No email'}
+                          {selectedTenant.phone || 'Telefon yok'} • {selectedTenant.email || 'E-posta yok'}
                         </p>
                       </div>
                     )

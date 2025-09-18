@@ -41,6 +41,7 @@ import {
   User,
   Calendar,
   Hash,
+  CreditCardIcon,
 } from "lucide-react";
 
 const statusColors = {
@@ -76,7 +77,10 @@ export default function PaymentsPage() {
   const [totalPages, setTotalPages] = useState(1);
   const [hasQueried, setHasQueried] = useState(false); // Track if user has queried
   const [showEmptyFilterDialog, setShowEmptyFilterDialog] = useState(false);
-  const [pendingQuery, setPendingQuery] = useState<{filters: Record<string, any>, searchTerm: string} | null>(null);
+  const [pendingQuery, setPendingQuery] = useState<{
+    filters: Record<string, any>;
+    searchTerm: string;
+  } | null>(null);
   const pageSize = 100; // Load more data for client-side filtering
 
   // Get filters from URL params
@@ -152,8 +156,10 @@ export default function PaymentsPage() {
           description: "Ödeme listesi güncellendi.",
         });
         // Remove the deleted payment from current state instead of reloading all
-        const updatedPayments = payments.filter(p => p.id !== payment.id);
-        const updatedAllPayments = allPayments.filter(p => p.id !== payment.id);
+        const updatedPayments = payments.filter((p) => p.id !== payment.id);
+        const updatedAllPayments = allPayments.filter(
+          (p) => p.id !== payment.id,
+        );
         setPayments(updatedPayments);
         setAllPayments(updatedAllPayments);
       } catch (error) {
@@ -171,20 +177,20 @@ export default function PaymentsPage() {
 
     // Ask for payment method when marking as paid
     const paymentMethod = prompt(
-      `Ödeme yöntemi seçiniz:\n1 - Banka Havalesi\n2 - Nakit\n3 - Diğer\n\nSeçiminizi giriniz (1, 2, veya 3):`
+      `Ödeme yöntemi seçiniz:\n1 - Banka Havalesi\n2 - Nakit\n3 - Diğer\n\nSeçiminizi giriniz (1, 2, veya 3):`,
     );
 
-    if (!paymentMethod || !['1', '2', '3'].includes(paymentMethod)) {
+    if (!paymentMethod || !["1", "2", "3"].includes(paymentMethod)) {
       return; // User cancelled or invalid selection
     }
 
     const methodMap = {
-      '1': PaymentMethod.BankTransfer,
-      '2': PaymentMethod.Cash,
-      '3': PaymentMethod.Other,
+      "1": PaymentMethod.BankTransfer,
+      "2": PaymentMethod.Cash,
+      "3": PaymentMethod.Other,
     };
 
-    const selectedMethod = methodMap[paymentMethod as '1' | '2' | '3'];
+    const selectedMethod = methodMap[paymentMethod as "1" | "2" | "3"];
 
     if (
       confirm(
@@ -201,14 +207,18 @@ export default function PaymentsPage() {
           description: "Ödeme durumu ve yöntemi güncellendi.",
         });
         // Update the payment in current state instead of reloading all
-        const updatedPayment: PaymentSummaryDto = { 
-          ...payment, 
-          status: PaymentStatus.Paid, 
+        const updatedPayment: PaymentSummaryDto = {
+          ...payment,
+          status: PaymentStatus.Paid,
           paymentDate: new Date().toISOString().split("T")[0]!,
-          paymentMethod: selectedMethod
+          paymentMethod: selectedMethod,
         };
-        const updatedPayments = payments.map(p => p.id === payment.id ? updatedPayment : p);
-        const updatedAllPayments = allPayments.map(p => p.id === payment.id ? updatedPayment : p);
+        const updatedPayments = payments.map((p) =>
+          p.id === payment.id ? updatedPayment : p,
+        );
+        const updatedAllPayments = allPayments.map((p) =>
+          p.id === payment.id ? updatedPayment : p,
+        );
         setPayments(updatedPayments);
         setAllPayments(updatedAllPayments);
       } catch (error) {
@@ -222,9 +232,12 @@ export default function PaymentsPage() {
   };
 
   // Execute the actual query logic
-  const executeQuery = async (filters: Record<string, any>, searchTerm: string) => {
+  const executeQuery = async (
+    filters: Record<string, any>,
+    searchTerm: string,
+  ) => {
     let paymentsData: PaymentSummaryDto[];
-    
+
     // If this is the first query and we haven't loaded payments yet, load them first
     if (!hasQueried) {
       paymentsData = await loadAllPayments();
@@ -287,12 +300,16 @@ export default function PaymentsPage() {
   };
 
   // Handle query execution with empty filter check
-  const handleQuery = async (filters: Record<string, any>, searchTerm: string) => {
+  const handleQuery = async (
+    filters: Record<string, any>,
+    searchTerm: string,
+  ) => {
     // Check if all filters are empty (no search term and no filter values)
-    const hasActiveFilters = searchTerm.trim() !== "" || 
-      Object.values(filters).some(value => {
+    const hasActiveFilters =
+      searchTerm.trim() !== "" ||
+      Object.values(filters).some((value) => {
         if (Array.isArray(value)) {
-          return value.some(v => v !== "" && v !== null && v !== undefined);
+          return value.some((v) => v !== "" && v !== null && v !== undefined);
         }
         return value !== "" && value !== null && value !== undefined;
       });
@@ -657,8 +674,8 @@ export default function PaymentsPage() {
           <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
             <div>
               <div className="flex items-center gap-3">
-                <div className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl p-3 shadow-lg">
-                  <CreditCard className="text-white h-6 w-6" />
+                <div className="bg-primary/10 rounded-lg p-2">
+                  <CreditCard className="text-primary h-6 w-6" />
                 </div>
                 <div>
                   <h1 className="text-3xl font-bold tracking-tight text-gray-900">
@@ -683,14 +700,16 @@ export default function PaymentsPage() {
           {/* Stats Summary - Only show if payments have been queried */}
           {hasQueried && (
             <div className="grid gap-4 md:grid-cols-4">
-              <div className="bg-white rounded-xl p-6 shadow-lg hover:shadow-xl transition-shadow duration-200">
+              <div className="rounded-xl bg-white p-6 shadow-lg transition-shadow duration-200 hover:shadow-xl">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-gray-500 text-sm font-medium">
+                    <p className="text-sm font-medium text-gray-500">
                       Görüntülenen
                     </p>
-                    <p className="text-2xl font-bold text-gray-900">{payments.length}</p>
-                    <p className="text-gray-400 text-xs">
+                    <p className="text-2xl font-bold text-gray-900">
+                      {payments.length}
+                    </p>
+                    <p className="text-xs text-gray-400">
                       / {allPayments.length} toplam
                     </p>
                   </div>
@@ -699,23 +718,22 @@ export default function PaymentsPage() {
                   </div>
                 </div>
               </div>
-              <div className="bg-white rounded-xl p-6 shadow-lg hover:shadow-xl transition-shadow duration-200">
+              <div className="rounded-xl bg-white p-6 shadow-lg transition-shadow duration-200 hover:shadow-xl">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-gray-500 text-sm font-medium">
-                      Ödenen
-                    </p>
+                    <p className="text-sm font-medium text-gray-500">Ödenen</p>
                     <p className="text-2xl font-bold text-green-600">
                       {
                         payments.filter((p) => p.status === PaymentStatus.Paid)
                           .length
                       }
                     </p>
-                    <p className="text-gray-400 text-xs">
+                    <p className="text-xs text-gray-400">
                       /{" "}
                       {
-                        allPayments.filter((p) => p.status === PaymentStatus.Paid)
-                          .length
+                        allPayments.filter(
+                          (p) => p.status === PaymentStatus.Paid,
+                        ).length
                       }{" "}
                       toplam
                     </p>
@@ -725,19 +743,20 @@ export default function PaymentsPage() {
                   </div>
                 </div>
               </div>
-              <div className="bg-white rounded-xl p-6 shadow-lg hover:shadow-xl transition-shadow duration-200">
+              <div className="rounded-xl bg-white p-6 shadow-lg transition-shadow duration-200 hover:shadow-xl">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-gray-500 text-sm font-medium">
+                    <p className="text-sm font-medium text-gray-500">
                       Bekleyen
                     </p>
                     <p className="text-2xl font-bold text-yellow-600">
                       {
-                        payments.filter((p) => p.status === PaymentStatus.Pending)
-                          .length
+                        payments.filter(
+                          (p) => p.status === PaymentStatus.Pending,
+                        ).length
                       }
                     </p>
-                    <p className="text-gray-400 text-xs">
+                    <p className="text-xs text-gray-400">
                       /{" "}
                       {
                         allPayments.filter(
@@ -752,23 +771,22 @@ export default function PaymentsPage() {
                   </div>
                 </div>
               </div>
-              <div className="bg-white rounded-xl p-6 shadow-lg hover:shadow-xl transition-shadow duration-200">
+              <div className="rounded-xl bg-white p-6 shadow-lg transition-shadow duration-200 hover:shadow-xl">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-gray-500 text-sm font-medium">
-                      Geciken
-                    </p>
+                    <p className="text-sm font-medium text-gray-500">Geciken</p>
                     <p className="text-2xl font-bold text-red-600">
                       {
                         payments.filter((p) => p.status === PaymentStatus.Late)
                           .length
                       }
                     </p>
-                    <p className="text-gray-400 text-xs">
+                    <p className="text-xs text-gray-400">
                       /{" "}
                       {
-                        allPayments.filter((p) => p.status === PaymentStatus.Late)
-                          .length
+                        allPayments.filter(
+                          (p) => p.status === PaymentStatus.Late,
+                        ).length
                       }{" "}
                       toplam
                     </p>
@@ -800,25 +818,26 @@ export default function PaymentsPage() {
             emptyState={
               !hasQueried ? (
                 <div className="flex flex-col items-center justify-center py-12 text-center">
-                  <div className="bg-gradient-to-br from-gray-100 to-gray-200 mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full p-4 shadow-lg">
-                    <CreditCard className="text-gray-600 h-8 w-8" />
+                  <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-gray-100 to-gray-200 p-4 shadow-lg">
+                    <CreditCard className="h-8 w-8 text-gray-600" />
                   </div>
                   <h3 className="mb-2 text-lg font-semibold text-gray-900">
                     Ödeme Verilerini Görüntülemek İçin Sorgulama Yapın
                   </h3>
-                  <p className="text-gray-600 mb-4">
-                    Filtreleri ayarlayın ve "Sorgula" butonuna tıklayarak ödemeleri görüntüleyin.
+                  <p className="mb-4 text-gray-600">
+                    Filtreleri ayarlayın ve "Sorgula" butonuna tıklayarak
+                    ödemeleri görüntüleyin.
                   </p>
                 </div>
               ) : (
                 <div className="flex flex-col items-center justify-center py-12 text-center">
-                  <div className="bg-gradient-to-br from-gray-100 to-gray-200 mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full p-4 shadow-lg">
-                    <CreditCard className="text-gray-600 h-8 w-8" />
+                  <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-gray-100 to-gray-200 p-4 shadow-lg">
+                    <CreditCard className="h-8 w-8 text-gray-600" />
                   </div>
                   <h3 className="mb-2 text-lg font-semibold text-gray-900">
                     Arama kriterlerinize uygun ödeme bulunamadı
                   </h3>
-                  <p className="text-gray-600 mb-4">
+                  <p className="mb-4 text-gray-600">
                     Farklı arama kriterleri deneyin veya filtreleri temizleyerek
                     tekrar arayın.
                   </p>
@@ -828,7 +847,10 @@ export default function PaymentsPage() {
           />
 
           {/* Empty Filter Confirmation Dialog */}
-          <AlertDialog open={showEmptyFilterDialog} onOpenChange={setShowEmptyFilterDialog}>
+          <AlertDialog
+            open={showEmptyFilterDialog}
+            onOpenChange={setShowEmptyFilterDialog}
+          >
             <AlertDialogContent>
               <AlertDialogHeader>
                 <AlertDialogTitle className="flex items-center gap-2">
@@ -836,10 +858,12 @@ export default function PaymentsPage() {
                   Tüm Ödemeleri Görüntüle
                 </AlertDialogTitle>
                 <AlertDialogDescription>
-                  Tüm ödemeleri görüntülemek istiyor musunuz? Bu işlem zaman alabilir!
+                  Tüm ödemeleri görüntülemek istiyor musunuz? Bu işlem zaman
+                  alabilir!
                   <br />
-                  <span className="text-sm text-muted-foreground mt-2 block">
-                    Daha hızlı sonuçlar için arama kutusunu veya filtreleri kullanabilirsiniz.
+                  <span className="text-muted-foreground mt-2 block text-sm">
+                    Daha hızlı sonuçlar için arama kutusunu veya filtreleri
+                    kullanabilirsiniz.
                   </span>
                 </AlertDialogDescription>
               </AlertDialogHeader>
@@ -847,7 +871,7 @@ export default function PaymentsPage() {
                 <AlertDialogCancel onClick={handleCancelEmptyFilter}>
                   İptal
                 </AlertDialogCancel>
-                <AlertDialogAction 
+                <AlertDialogAction
                   onClick={handleConfirmEmptyFilter}
                   className="bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800"
                 >

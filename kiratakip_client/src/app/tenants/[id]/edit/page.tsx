@@ -103,7 +103,7 @@ export default function EditTenantPage({ params }: EditTenantPageProps) {
   return (
     <DashboardLayout>
       <div className="p-6 lg:p-8">
-        <div className="max-w-4xl mx-auto">
+        <div className="max-w-7xl mx-auto">
           {/* Header */}
           <div className="flex items-center gap-4 mb-6">
             <Button
@@ -122,9 +122,9 @@ export default function EditTenantPage({ params }: EditTenantPageProps) {
           </div>
 
           {/* Form */}
-          <form onSubmit={handleSubmit} className="space-y-8">
+          <form onSubmit={handleSubmit} className="space-y-8 max-w-3xl mx-auto">
             {/* Personal Information */}
-            <div className="rounded-lg bg-white shadow-lg p-6">
+            <div className="bg-white rounded-xl shadow-lg p-6">
               <h2 className="text-xl font-semibold mb-4">Kişisel Bilgiler</h2>
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
@@ -179,7 +179,7 @@ export default function EditTenantPage({ params }: EditTenantPageProps) {
             </div>
 
             {/* Contact Information */}
-            <div className="rounded-lg bg-white shadow-lg p-6">
+            <div className="bg-white rounded-xl shadow-lg p-6">
               <h2 className="text-xl font-semibold mb-4">İletişim Bilgileri</h2>
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
@@ -210,7 +210,7 @@ export default function EditTenantPage({ params }: EditTenantPageProps) {
             </div>
 
             {/* Emergency Contact */}
-            <div className="rounded-lg bg-white shadow-lg p-6">
+            <div className="bg-white rounded-xl shadow-lg p-6">
               <h2 className="text-xl font-semibold mb-4">Acil Durum İletişim</h2>
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
