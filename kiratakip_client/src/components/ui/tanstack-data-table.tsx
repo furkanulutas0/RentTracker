@@ -13,7 +13,7 @@ import {
   getSortedRowModel,
   useReactTable,
 } from "@tanstack/react-table"
-import { ChevronDown, ChevronUp, ChevronsUpDown, Download, Filter, Search, X, ChevronRight } from "lucide-react"
+import { ChevronDown, ChevronUp, ChevronsUpDown, Download, Filter, Search, X, ChevronRight, Grid, List, Eye, EyeOff } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -22,6 +22,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
+  DropdownMenuCheckboxItem,
 } from "@/components/ui/dropdown-menu"
 import { cn } from "@/lib/utils"
 
@@ -31,7 +32,7 @@ export interface FilterConfig {
   type: 'text' | 'select' | 'date' | 'number' | 'daterange'
   options?: { value: string | number; label: string }[]
   placeholder?: string
-  category?: 'basic' | 'advanced' // New property to categorize filters
+  category?: 'basic' | 'advanced'
 }
 
 export interface TanStackDataTableProps<TData, TValue> {
@@ -51,6 +52,8 @@ export interface TanStackDataTableProps<TData, TValue> {
   onQuery?: (filters: Record<string, any>, searchTerm: string) => void
   queryButtonText?: string
   pageSize?: number
+  mobileCardView?: boolean
+  mobileCardRenderer?: (row: TData) => React.ReactNode
 }
 
 export function TanStackDataTable<TData, TValue>({
@@ -70,6 +73,8 @@ export function TanStackDataTable<TData, TValue>({
   onQuery,
   queryButtonText = "Sorgula",
   pageSize = 10,
+  mobileCardView = false,
+  mobileCardRenderer,
 }: TanStackDataTableProps<TData, TValue>) {
   const [sorting, setSorting] = React.useState<SortingState>([])
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([])
@@ -78,6 +83,8 @@ export function TanStackDataTable<TData, TValue>({
   const [globalFilter, setGlobalFilter] = React.useState("")
   const [filterValues, setFilterValues] = React.useState<Record<string, any>>({})
   const [showAdvancedFilters, setShowAdvancedFilters] = React.useState(false)
+  const [viewMode, setViewMode] = React.useState<'table' | 'cards'>('table')
+  const [isMobile, setIsMobile] = React.useState(false)
 
   const table = useReactTable({
     data,
@@ -106,6 +113,42 @@ export function TanStackDataTable<TData, TValue>({
     },
   })
 
+  // Detect mobile screen size
+  React.useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth < 768)
+      // Auto switch to card view on mobile if mobileCardView is enabled
+      if (mobileCardView && window.innerWidth < 768) {
+        setViewMode('cards')
+      } else if (mobileCardView && window.innerWidth >= 768) {
+        setViewMode('table')
+      }
+    }
+    
+    checkMobile()
+    window.addEventListener('resize', checkMobile)
+    return () => window.removeEventListener('resize', checkMobile)
+  }, [mobileCardView])
+
+  // Auto-hide less important columns on mobile
+  React.useEffect(() => {
+    if (isMobile) {
+      const newVisibility: VisibilityState = {}
+      columns.forEach((col) => {
+        const columnId = col.id || 'unknown'
+        // Hide columns that are marked as less important for mobile
+        const meta = col.meta as any
+        if (meta?.mobileHidden) {
+          newVisibility[columnId] = false
+        }
+      })
+      setColumnVisibility(newVisibility)
+    } else {
+      // Show all columns on desktop
+      setColumnVisibility({})
+    }
+  }, [isMobile, columns])
+
   const handleFilterChange = (key: string, value: any) => {
     setFilterValues(prev => ({
       ...prev,
@@ -119,7 +162,6 @@ export function TanStackDataTable<TData, TValue>({
     table.resetColumnFilters()
   }
 
-  // Separate filters into basic and advanced categories
   const basicFilters = filters.filter(filter => filter.category !== 'advanced')
   const advancedFilters = filters.filter(filter => filter.category === 'advanced')
 
@@ -159,12 +201,11 @@ export function TanStackDataTable<TData, TValue>({
 
   return (
     <div className={cn("space-y-4", className)}>
-      {/* Query Mode Toolbar */}
       {queryMode && filters.length > 0 && (
-        <div className="rounded-xl bg-white p-6 shadow-lg">
-          <div className="flex items-center justify-between mb-4">
+        <div className="rounded-xl bg-white p-4 sm:p-6 shadow-lg">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-4 gap-2">
             <h3 className="text-lg font-semibold">Arama Kriterleri</h3>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 flex-wrap">
               {advancedFilters.length > 0 && (
                 <Button 
                   variant="ghost" 
@@ -185,10 +226,9 @@ export function TanStackDataTable<TData, TValue>({
             </div>
           </div>
           
-          {/* Basic Filters Section */}
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
             {searchable && (
-              <div className="space-y-2">
+              <div className="space-y-2 sm:col-span-2 lg:col-span-1">
                 <Label>Genel Arama</Label>
                 <div className="relative">
                   <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
@@ -247,11 +287,10 @@ export function TanStackDataTable<TData, TValue>({
             ))}
           </div>
 
-          {/* Advanced Filters Section */}
           {showAdvancedFilters && advancedFilters.length > 0 && (
-            <div className="mt-6 pt-6">
+            <div className="mt-6 pt-6 border-t">
               <h4 className="text-sm font-medium text-muted-foreground mb-4">Gelişmiş Filtreler</h4>
-              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
                 {advancedFilters.map((filter) => (
                   <div key={filter.key} className="space-y-2">
                     <Label htmlFor={filter.key}>{filter.label}</Label>
@@ -299,11 +338,23 @@ export function TanStackDataTable<TData, TValue>({
             </div>
           )}
           
-          {/* Query Button moved to bottom-right */}
-          <div className="flex justify-end mt-6">
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mt-6">
+            <div className="flex items-center gap-2 order-2 sm:order-1">
+              {exportable && (
+                <Button 
+                  variant="outline" 
+                  onClick={exportData} 
+                  size="sm"
+                  className="border-purple-200 text-purple-700 hover:bg-purple-50 hover:border-purple-300 hover:text-purple-800 transition-all duration-200"
+                >
+                  <Download className="mr-2 h-4 w-4" />
+                  Dışa Aktar
+                </Button>
+              )}
+            </div>
             <Button 
               onClick={handleQuery} 
-              className="flex items-center gap-2 bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white shadow-md hover:shadow-lg transition-all duration-200" 
+              className="flex items-center gap-2 bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white shadow-md hover:shadow-lg transition-all duration-200 w-full sm:w-auto order-1 sm:order-2" 
               size="lg"
             >
               <Search className="h-4 w-4" />
@@ -313,10 +364,9 @@ export function TanStackDataTable<TData, TValue>({
         </div>
       )}
       
-      {/* Regular Search Bar for non-query mode */}
       {!queryMode && searchable && (
-        <div className="flex items-center space-x-2">
-          <div className="relative max-w-sm">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between space-y-2 sm:space-y-0 sm:space-x-2">
+          <div className="relative max-w-sm w-full sm:w-auto">
             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
             <Input
               placeholder={searchPlaceholder}
@@ -325,144 +375,262 @@ export function TanStackDataTable<TData, TValue>({
               className="pl-10"
             />
           </div>
-          {exportable && (
-            <Button 
-              variant="outline" 
-              onClick={exportData} 
-              className="border-purple-200 text-purple-700 hover:bg-purple-50 hover:border-purple-300 hover:text-purple-800 transition-all duration-200"
-            >
-              <Download className="mr-2 h-4 w-4" />
-              Dışa Aktar
-            </Button>
+          <div className="flex items-center gap-2 w-full sm:w-auto justify-between sm:justify-end">
+            {exportable && (
+              <Button 
+                variant="outline" 
+                onClick={exportData} 
+                size="sm"
+                className="border-purple-200 text-purple-700 hover:bg-purple-50 hover:border-purple-300 hover:text-purple-800 transition-all duration-200"
+              >
+                <Download className="mr-2 h-4 w-4" />
+                Dışa Aktar
+              </Button>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* View Controls and Column Visibility */}
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between space-y-2 sm:space-y-0">
+        <div className="flex items-center gap-2">
+          {mobileCardView && (
+            <div className="flex items-center gap-1 border rounded-lg p-1">
+              <Button
+                variant={viewMode === 'table' ? 'default' : 'ghost'}
+                size="sm"
+                onClick={() => setViewMode('table')}
+                className="h-8 px-2"
+              >
+                <List className="h-4 w-4" />
+              </Button>
+              <Button
+                variant={viewMode === 'cards' ? 'default' : 'ghost'}
+                size="sm"
+                onClick={() => setViewMode('cards')}
+                className="h-8 px-2"
+              >
+                <Grid className="h-4 w-4" />
+              </Button>
+            </div>
           )}
         </div>
-      )}
-
-      {/* Export button for query mode */}
-      {queryMode && exportable && (
-        <div className="flex justify-end">
-          <Button 
-            variant="outline" 
-            onClick={exportData} 
-            className="border-purple-200 text-purple-700 hover:bg-purple-50 hover:border-purple-300 hover:text-purple-800 transition-all duration-200"
-          >
-            <Download className="mr-2 h-4 w-4" />
-            Dışa Aktar
-          </Button>
-        </div>
-      )}
-
-      {/* Table */}
-      <div className="rounded-xl bg-white shadow-lg">
-        <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-gradient-to-r from-gray-50 to-gray-100">
-              {table.getHeaderGroups().map((headerGroup) => (
-                <tr key={headerGroup.id}>
-                  {headerGroup.headers.map((header) => (
-                    <th
-                      key={header.id}
-                      className="px-4 py-3 text-left font-semibold text-gray-700"
+        
+        <div className="flex items-center gap-2">
+          {/* Column Visibility */}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline" size="sm">
+                <EyeOff className="mr-2 h-4 w-4" />
+                Sütunlar
+                <ChevronDown className="ml-2 h-4 w-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-48">
+              {table
+                .getAllColumns()
+                .filter((column) => column.getCanHide())
+                .map((column) => {
+                  return (
+                    <DropdownMenuCheckboxItem
+                      key={column.id}
+                      className="capitalize"
+                      checked={column.getIsVisible()}
+                      onCheckedChange={(value) =>
+                        column.toggleVisibility(!!value)
+                      }
                     >
-                      {header.isPlaceholder ? null : (
-                        <div
-                          className={cn(
-                            "flex items-center space-x-1",
-                            header.column.getCanSort() && "cursor-pointer hover:text-gray-900 select-none"
-                          )}
-                          onClick={header.column.getToggleSortingHandler()}
-                        >
-                          <span>
-                            {flexRender(
-                              header.column.columnDef.header,
-                              header.getContext()
-                            )}
-                          </span>
-                          {header.column.getCanSort() && (
-                            <div className="ml-2">
-                              {{
-                                asc: <ChevronUp className="h-4 w-4" />,
-                                desc: <ChevronDown className="h-4 w-4" />,
-                              }[header.column.getIsSorted() as string] ?? (
-                                <ChevronsUpDown className="h-4 w-4 opacity-50" />
-                              )}
-                            </div>
-                          )}
-                        </div>
-                      )}
-                    </th>
-                  ))}
-                </tr>
-              ))}
-            </thead>
-            <tbody>
-              {loading ? (
-                <tr>
-                  <td colSpan={columns.length} className="px-4 py-8 text-center">
-                    <div className="flex items-center justify-center">
-                      <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary"></div>
-                      <div className="ml-2 text-muted-foreground">
-                        <div>Yükleniyor...</div>
-                        {loadingMessage && (
-                          <div className="text-xs mt-1">{loadingMessage}</div>
-                        )}
-                      </div>
-                    </div>
-                  </td>
-                </tr>
-              ) : table.getRowModel().rows?.length ? (
-                table.getRowModel().rows.map((row) => (
-                  <tr
-                    key={row.id}
-                    data-state={row.getIsSelected() && "selected"}
-                    className={cn(
-                      "transition-colors hover:bg-gray-50 border-b border-gray-50/50",
-                      onRowClick && "cursor-pointer"
-                    )}
-                    onClick={() => onRowClick?.(row.original)}
-                  >
-                    {row.getVisibleCells().map((cell) => (
-                      <td key={cell.id} className="px-4 py-3">
-                        {flexRender(
-                          cell.column.columnDef.cell,
-                          cell.getContext()
-                        )}
-                      </td>
-                    ))}
-                  </tr>
-                ))
-              ) : (
-                <tr>
-                  <td colSpan={columns.length} className="px-4 py-8 text-center">
-                    {emptyState || (
-                      <div className="text-muted-foreground">
-                        <p>Veri bulunamadı</p>
-                        {activeFiltersCount > 0 && (
-                          <Button variant="link" onClick={clearFilters} className="mt-2">
-                            Filtreleri temizle
-                          </Button>
-                        )}
-                      </div>
-                    )}
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
+                      {typeof column.columnDef.header === 'string' 
+                        ? column.columnDef.header 
+                        : column.id}
+                    </DropdownMenuCheckboxItem>
+                  )
+                })}
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </div>
 
-      {/* Pagination */}
+      {/* Data Display */}
+      {viewMode === 'cards' && mobileCardView ? (
+        <div className="space-y-4">
+          {loading ? (
+            <div className="flex items-center justify-center py-12">
+              <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary"></div>
+              <div className="ml-2 text-muted-foreground">
+                <div>Yükleniyor...</div>
+                {loadingMessage && (
+                  <div className="text-xs mt-1">{loadingMessage}</div>
+                )}
+              </div>
+            </div>
+          ) : table.getRowModel().rows?.length ? (
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {table.getRowModel().rows.map((row) => (
+                <div
+                  key={row.id}
+                  className={cn(
+                    "rounded-xl bg-white shadow-lg p-4 hover:shadow-xl transition-shadow border",
+                    onRowClick && "cursor-pointer hover:bg-gray-50"
+                  )}
+                  onClick={() => onRowClick?.(row.original)}
+                >
+                  {mobileCardRenderer ? (
+                    mobileCardRenderer(row.original)
+                  ) : (
+                    <div className="space-y-3">
+                      {row.getVisibleCells().slice(0, 4).map((cell) => (
+                        <div key={cell.id} className="flex justify-between items-start">
+                          <span className="text-sm font-medium text-muted-foreground">
+                            {typeof cell.column.columnDef.header === 'string' 
+                              ? cell.column.columnDef.header 
+                              : cell.column.id}:
+                          </span>
+                          <div className="text-sm text-right max-w-[60%]">
+                            {flexRender(
+                              cell.column.columnDef.cell,
+                              cell.getContext()
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="text-center py-12">
+              {emptyState || (
+                <div className="text-muted-foreground">
+                  <p>Veri bulunamadı</p>
+                  {activeFiltersCount > 0 && (
+                    <Button variant="link" onClick={clearFilters} className="mt-2">
+                      Filtreleri temizle
+                    </Button>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      ) : (
+        <div className="rounded-xl bg-white shadow-lg">
+          <div className="overflow-x-auto">
+            <div className="max-h-[70vh] overflow-y-auto">
+              <table className="w-full min-w-[700px]">
+                <thead className="bg-gradient-to-r from-gray-50 to-gray-100 sticky top-0 z-10">
+                  {table.getHeaderGroups().map((headerGroup) => (
+                    <tr key={headerGroup.id}>
+                      {headerGroup.headers.map((header) => (
+                        <th
+                          key={header.id}
+                          className="px-3 sm:px-4 py-3 text-left font-semibold text-gray-700 whitespace-nowrap"
+                          style={{ width: header.getSize() !== 150 ? header.getSize() : undefined }}
+                        >
+                          {header.isPlaceholder ? null : (
+                            <div
+                              className={cn(
+                                "flex items-center space-x-1",
+                                header.column.getCanSort() && "cursor-pointer hover:text-gray-900 select-none"
+                              )}
+                              onClick={header.column.getToggleSortingHandler()}
+                            >
+                              <span className="truncate">
+                                {flexRender(
+                                  header.column.columnDef.header,
+                                  header.getContext()
+                                )}
+                              </span>
+                              {header.column.getCanSort() && (
+                                <div className="ml-2 flex-shrink-0">
+                                  {{ 
+                                    asc: <ChevronUp className="h-4 w-4" />,
+                                    desc: <ChevronDown className="h-4 w-4" />,
+                                  }[header.column.getIsSorted() as string] ?? (
+                                    <ChevronsUpDown className="h-4 w-4 opacity-50" />
+                                  )}
+                                </div>
+                              )}
+                            </div>
+                          )}
+                        </th>
+                      ))}
+                    </tr>
+                  ))}
+                </thead>
+                <tbody>
+                  {loading ? (
+                    <tr>
+                      <td colSpan={columns.length} className="px-4 py-8 text-center">
+                        <div className="flex items-center justify-center">
+                          <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary"></div>
+                          <div className="ml-2 text-muted-foreground">
+                            <div>Yükleniyor...</div>
+                            {loadingMessage && (
+                              <div className="text-xs mt-1">{loadingMessage}</div>
+                            )}
+                          </div>
+                        </div>
+                      </td>
+                    </tr>
+                  ) : table.getRowModel().rows?.length ? (
+                    table.getRowModel().rows.map((row, index) => (
+                      <tr
+                        key={row.id}
+                        data-state={row.getIsSelected() && "selected"}
+                        className={cn(
+                          "transition-colors hover:bg-gray-50 border-b border-gray-50/50",
+                          onRowClick && "cursor-pointer",
+                          index % 2 === 0 ? "bg-white" : "bg-gray-50/30"
+                        )}
+                        onClick={() => onRowClick?.(row.original)}
+                      >
+                        {row.getVisibleCells().map((cell) => (
+                          <td key={cell.id} className="px-3 sm:px-4 py-3 text-sm">
+                            <div className="truncate max-w-[200px]">
+                              {flexRender(
+                                cell.column.columnDef.cell,
+                                cell.getContext()
+                              )}
+                            </div>
+                          </td>
+                        ))}
+                      </tr>
+                    ))
+                  ) : (
+                    <tr>
+                      <td colSpan={columns.length} className="px-4 py-8 text-center">
+                        {emptyState || (
+                          <div className="text-muted-foreground">
+                            <p>Veri bulunamadı</p>
+                            {activeFiltersCount > 0 && (
+                              <Button variant="link" onClick={clearFilters} className="mt-2">
+                                Filtreleri temizle
+                              </Button>
+                            )}
+                          </div>
+                        )}
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      )}
+
       {!loading && table.getPageCount() > 1 && (
-        <div className="flex items-center justify-between space-x-2 py-4">
-          <div className="text-sm text-muted-foreground">
+        <div className="flex flex-col sm:flex-row items-center justify-between space-y-4 sm:space-y-0 sm:space-x-2 py-4">
+          <div className="text-sm text-muted-foreground order-2 sm:order-1">
             {table.getFilteredSelectedRowModel().rows.length > 0 && (
               <span>
                 {table.getFilteredSelectedRowModel().rows.length} / {table.getFilteredRowModel().rows.length} satır seçildi
               </span>
             )}
           </div>
-          <div className="flex items-center space-x-2">
+          <div className="flex items-center space-x-2 order-1 sm:order-2">
             <Button
               variant="outline"
               size="sm"
@@ -474,7 +642,7 @@ export function TanStackDataTable<TData, TValue>({
             </Button>
             
             <div className="flex items-center space-x-1">
-              <span className="text-sm text-muted-foreground">
+              <span className="text-sm text-muted-foreground whitespace-nowrap">
                 Sayfa {table.getState().pagination.pageIndex + 1} / {table.getPageCount()}
               </span>
             </div>
@@ -492,15 +660,23 @@ export function TanStackDataTable<TData, TValue>({
         </div>
       )}
 
-      {/* Results info */}
       {!loading && (
-        <div className="flex items-center justify-between text-sm text-muted-foreground">
+        <div className="flex flex-col sm:flex-row items-center justify-between text-sm text-muted-foreground space-y-2 sm:space-y-0">
           <div>
             {table.getFilteredRowModel().rows.length} / {data.length} kayıt gösteriliyor
             {activeFiltersCount > 0 && " (filtrelenmiş)"}
           </div>
+          {isMobile && (
+            <div className="text-xs text-center">
+              💡 Daha iyi görüntüleme için telefonu yan çevirin
+            </div>
+          )}
         </div>
       )}
     </div>
   )
+}
+
+function getNestedValue(obj: any, path: string): any {
+  return path.split('.').reduce((current, key) => current?.[key], obj)
 }

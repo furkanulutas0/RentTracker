@@ -535,112 +535,114 @@ export default function ContractsPage() {
 
   return (
     <DashboardLayout>
-      <div className="p-6 lg:p-8 space-y-6">
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-          <div>
-            <div className="flex items-center gap-3">
-              <div className="p-2 bg-primary/10 rounded-lg">
-                <FileText className="w-6 h-6 text-primary" />
+      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-gray-100">
+        <div className="p-4 sm:p-6 lg:p-8 space-y-6">
+          {/* Header */}
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            <div>
+              <div className="flex items-center gap-3">
+                <div className="p-2 bg-primary/10 rounded-lg">
+                  <FileText className="w-6 h-6 text-primary" />
+                </div>
+                <div>
+                  <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Sözleşme Yönetimi</h1>
+                  <p className="text-muted-foreground text-sm sm:text-base">
+                    Kiralama sözleşmelerini profesyonel bir şekilde yönetin ve takip edin.
+                  </p>
+                </div>
               </div>
-              <div>
-                <h1 className="text-3xl font-bold tracking-tight">Sözleşme Yönetimi</h1>
-                <p className="text-muted-foreground">
-                  Kiralama sözleşmelerini profesyonel bir şekilde yönetin ve takip edin.
-                </p>
-              </div>
+              {(propertyId || tenantId) && (
+                <div className="mt-3 p-3 bg-gradient-to-r from-blue-50 to-blue-100 rounded-lg shadow-sm">
+                  <p className="text-sm text-blue-800 font-medium">
+                    📋 {propertyId && "Mülk ID " + propertyId + " için filtrelenmiş sözleşmeler"}
+                    {tenantId && "Kiracı ID " + tenantId + " için filtrelenmiş sözleşmeler"}
+                  </p>
+                </div>
+              )}
             </div>
-            {(propertyId || tenantId) && (
-              <div className="mt-3 p-3 bg-gradient-to-r from-blue-50 to-blue-100 rounded-lg shadow-sm">
-                <p className="text-sm text-blue-800 font-medium">
-                  📋 {propertyId && "Mülk ID " + propertyId + " için filtrelenmiş sözleşmeler"}
-                  {tenantId && "Kiracı ID " + tenantId + " için filtrelenmiş sözleşmeler"}
-                </p>
-              </div>
-            )}
+            <Button
+              onClick={() => {
+                let url = "/contracts/create"
+                const params = new URLSearchParams()
+                if (propertyId) params.append('propertyId', propertyId)
+                if (tenantId) params.append('tenantId', tenantId)
+                if (params.toString()) url += `?${params.toString()}`
+                router.push(url)
+              }}
+              className="flex items-center gap-2 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white shadow-lg hover:shadow-xl transition-all duration-200 w-full sm:w-auto"
+              size="lg"
+            >
+              <Plus className="w-5 h-5" />
+              <span className="hidden sm:inline">Yeni Sözleşme</span>
+              <span className="sm:hidden">Yeni</span>
+            </Button>
           </div>
-          <Button
-            onClick={() => {
-              let url = "/contracts/create"
-              const params = new URLSearchParams()
-              if (propertyId) params.append('propertyId', propertyId)
-              if (tenantId) params.append('tenantId', tenantId)
-              if (params.toString()) url += `?${params.toString()}`
-              router.push(url)
-            }}
-            className="flex items-center gap-2 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white shadow-lg hover:shadow-xl transition-all duration-200"
-            size="lg"
-          >
-            <Plus className="w-5 h-5" />
-            Yeni Sözleşme
-          </Button>
-        </div>
 
-        {/* Stats Summary - Only show if contracts have been queried */}
-        {hasQueried && (
-          <div className="grid gap-4 md:grid-cols-4">
-          <div className="rounded-lg bg-white shadow-lg p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-muted-foreground">Görüntülenen</p>
-                <p className="text-2xl font-bold">{contracts.length}</p>
-                <p className="text-xs text-muted-foreground">/ {allContracts.length} toplam</p>
-              </div>
-              <div className="p-2 bg-blue-100 rounded-lg">
-                <Hash className="w-4 h-4 text-blue-600" />
-              </div>
-            </div>
-          </div>
-          <div className="rounded-lg bg-white shadow-lg p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-muted-foreground">Aktif</p>
-                <p className="text-2xl font-bold text-green-600">
-                  {contracts.filter(c => c.status === ContractStatus.Active).length}
-                </p>
-                <p className="text-xs text-muted-foreground">
-                  / {allContracts.filter(c => c.status === ContractStatus.Active).length} toplam
-                </p>
-              </div>
-              <div className="p-2 bg-green-100 rounded-lg">
-                <CheckCircle className="w-4 h-4 text-green-600" />
+          {/* Stats Summary - Only show if contracts have been queried */}
+          {hasQueried && (
+            <div className="grid gap-3 sm:gap-4 grid-cols-2 sm:grid-cols-2 md:grid-cols-4">
+            <div className="rounded-lg bg-white shadow-lg p-4 sm:p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-xs sm:text-sm font-medium text-muted-foreground">Görüntülenen</p>
+                  <p className="text-lg sm:text-2xl font-bold">{contracts.length}</p>
+                  <p className="text-xs text-muted-foreground">/ {allContracts.length} toplam</p>
+                </div>
+                <div className="p-2 bg-blue-100 rounded-lg">
+                  <Hash className="w-3 h-3 sm:w-4 sm:h-4 text-blue-600" />
+                </div>
               </div>
             </div>
-          </div>
-          <div className="rounded-lg bg-white shadow-lg p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-muted-foreground">Taslak</p>
-                <p className="text-2xl font-bold text-gray-600">
-                  {contracts.filter(c => c.status === ContractStatus.Draft).length}
-                </p>
-                <p className="text-xs text-muted-foreground">
-                  / {allContracts.filter(c => c.status === ContractStatus.Draft).length} toplam
-                </p>
-              </div>
-              <div className="p-2 bg-gray-100 rounded-lg">
-                <Clock className="w-4 h-4 text-gray-600" />
-              </div>
-            </div>
-          </div>
-          <div className="rounded-lg bg-white shadow-lg p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-muted-foreground">Süresi Dolmuş</p>
-                <p className="text-2xl font-bold text-red-600">
-                  {contracts.filter(c => c.status === ContractStatus.Expired).length}
-                </p>
-                <p className="text-xs text-muted-foreground">
-                  / {allContracts.filter(c => c.status === ContractStatus.Expired).length} toplam
-                </p>
-              </div>
-              <div className="p-2 bg-red-100 rounded-lg">
-                <XCircle className="w-4 h-4 text-red-600" />
+            <div className="rounded-lg bg-white shadow-lg p-4 sm:p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-xs sm:text-sm font-medium text-muted-foreground">Aktif</p>
+                  <p className="text-lg sm:text-2xl font-bold text-green-600">
+                    {contracts.filter(c => c.status === ContractStatus.Active).length}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    / {allContracts.filter(c => c.status === ContractStatus.Active).length} toplam
+                  </p>
+                </div>
+                <div className="p-2 bg-green-100 rounded-lg">
+                  <CheckCircle className="w-3 h-3 sm:w-4 sm:h-4 text-green-600" />
+                </div>
               </div>
             </div>
-          </div>
-          </div>
-        )}
+            <div className="rounded-lg bg-white shadow-lg p-4 sm:p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-xs sm:text-sm font-medium text-muted-foreground">Taslak</p>
+                  <p className="text-lg sm:text-2xl font-bold text-gray-600">
+                    {contracts.filter(c => c.status === ContractStatus.Draft).length}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    / {allContracts.filter(c => c.status === ContractStatus.Draft).length} toplam
+                  </p>
+                </div>
+                <div className="p-2 bg-gray-100 rounded-lg">
+                  <Clock className="w-3 h-3 sm:w-4 sm:h-4 text-gray-600" />
+                </div>
+              </div>
+            </div>
+            <div className="rounded-lg bg-white shadow-lg p-4 sm:p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-xs sm:text-sm font-medium text-muted-foreground">Süresi Dolmuş</p>
+                  <p className="text-lg sm:text-2xl font-bold text-red-600">
+                    {contracts.filter(c => c.status === ContractStatus.Expired).length}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    / {allContracts.filter(c => c.status === ContractStatus.Expired).length} toplam
+                  </p>
+                </div>
+                <div className="p-2 bg-red-100 rounded-lg">
+                  <XCircle className="w-3 h-3 sm:w-4 sm:h-4 text-red-600" />
+                </div>
+              </div>
+            </div>
+            </div>
+          )}
 
         {/* Data Table */}
         <TanStackDataTable
@@ -658,6 +660,62 @@ export default function ContractsPage() {
           onQuery={handleQuery}
           queryButtonText="Sorgula"
           pageSize={25}
+          mobileCardView={true}
+          mobileCardRenderer={(contract: ContractSummaryDto) => (
+            <div className="space-y-3">
+              <div className="flex items-start justify-between">
+                <div className="flex items-center gap-2">
+                  <Hash className="w-3 h-3 text-muted-foreground flex-shrink-0 mt-0.5" />
+                  <span className="font-mono text-sm font-medium">{contract.id}</span>
+                </div>
+                <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${statusColors[contract.status]}`}>
+                  {statusLabels[contract.status]}
+                </span>
+              </div>
+              
+              <div className="space-y-2">
+                <div className="flex items-start gap-2">
+                  <Building className="w-4 h-4 text-muted-foreground flex-shrink-0 mt-0.5" />
+                  <div className="min-w-0 flex-1">
+                    <div className="font-medium truncate">{contract.propertyTitle}</div>
+                    <div className="text-xs text-muted-foreground truncate">{contract.propertyAddress}</div>
+                  </div>
+                </div>
+                
+                <div className="flex items-start gap-2">
+                  <User className="w-4 h-4 text-muted-foreground flex-shrink-0 mt-0.5" />
+                  <div className="min-w-0 flex-1">
+                    <div className="font-medium truncate">{contract.tenantName}</div>
+                    <div className="text-xs text-muted-foreground truncate">{contract.tenantEmail}</div>
+                  </div>
+                </div>
+                
+                <div className="flex items-center justify-between pt-1">
+                  <div className="flex items-center gap-1">
+                    <DollarSign className="w-4 h-4 text-muted-foreground" />
+                    <span className="font-semibold">₺{(contract.monthlyRent || 0).toLocaleString()}</span>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <Calendar className="w-3 h-3 text-muted-foreground" />
+                    <span className="text-xs text-muted-foreground">
+                      {new Date(contract.startDate).toLocaleDateString('tr-TR')} - {new Date(contract.endDate).toLocaleDateString('tr-TR')}
+                    </span>
+                  </div>
+                </div>
+                
+                {contract.status === ContractStatus.Active && (
+                  <div className="flex items-center gap-1 pt-1">
+                    <div className={`text-xs px-2 py-1 rounded-full ${
+                      contract.remainingDays < 30 ? 'bg-red-100 text-red-600' : 
+                      contract.remainingDays < 90 ? 'bg-orange-100 text-orange-600' : 'bg-green-100 text-green-600'
+                    }`}>
+                      {contract.remainingDays} gün kaldı
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
           emptyState={
             !hasQueried ? (
               <div className="flex flex-col items-center justify-center py-12 text-center">
@@ -714,6 +772,7 @@ export default function ContractsPage() {
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>
+        </div>
       </div>
     </DashboardLayout>
   )

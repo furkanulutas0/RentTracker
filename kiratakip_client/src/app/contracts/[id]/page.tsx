@@ -175,7 +175,7 @@ export default function ContractDetailPage({ params }: ContractDetailPageProps) 
               <div className="bg-white rounded-xl shadow-lg p-6">
                 <h2 className="text-lg font-semibold mb-6 text-gray-900">Kira Genel Bakış</h2>
                 
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6 mb-6">
                   <div>
                     <p className="text-sm text-gray-500 mb-1">Başlangıç Tarihi</p>
                     <p className="font-medium text-gray-900">
@@ -205,7 +205,7 @@ export default function ContractDetailPage({ params }: ContractDetailPageProps) 
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                   <div>
                     <p className="text-sm text-gray-500 mb-1">Kira Tipi</p>
                     <p className="font-medium text-gray-900">Belirli Süreli</p>

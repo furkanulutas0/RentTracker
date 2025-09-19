@@ -669,7 +669,7 @@ export default function PaymentsPage() {
   return (
     <DashboardLayout>
       <div className="min-h-screen bg-gradient-to-br from-slate-50 to-gray-100">
-        <div className="space-y-6 p-6 lg:p-8">
+        <div className="space-y-6 p-4 sm:p-6 lg:p-8">
           {/* Header */}
           <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
             <div>
@@ -678,10 +678,10 @@ export default function PaymentsPage() {
                   <CreditCard className="text-primary h-6 w-6" />
                 </div>
                 <div>
-                  <h1 className="text-3xl font-bold tracking-tight text-gray-900">
+                  <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-gray-900">
                     Ödeme Yönetimi
                   </h1>
-                  <p className="text-gray-600">
+                  <p className="text-sm sm:text-base text-gray-600">
                     Kira ve diğer ödemeleri profesyonel bir şekilde yönetin ve
                     takip edin.
                   </p>
@@ -699,30 +699,30 @@ export default function PaymentsPage() {
 
           {/* Stats Summary - Only show if payments have been queried */}
           {hasQueried && (
-            <div className="grid gap-4 md:grid-cols-4">
-              <div className="rounded-xl bg-white p-6 shadow-lg transition-shadow duration-200 hover:shadow-xl">
+            <div className="grid gap-3 sm:gap-4 grid-cols-2 sm:grid-cols-2 md:grid-cols-4">
+              <div className="rounded-xl bg-white p-4 sm:p-6 shadow-lg transition-shadow duration-200 hover:shadow-xl">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-sm font-medium text-gray-500">
+                    <p className="text-xs sm:text-sm font-medium text-gray-500">
                       Görüntülenen
                     </p>
-                    <p className="text-2xl font-bold text-gray-900">
+                    <p className="text-lg sm:text-2xl font-bold text-gray-900">
                       {payments.length}
                     </p>
                     <p className="text-xs text-gray-400">
                       / {allPayments.length} toplam
                     </p>
                   </div>
-                  <div className="rounded-xl bg-gradient-to-br from-blue-500 to-blue-600 p-3 shadow-lg">
-                    <Hash className="h-4 w-4 text-white" />
+                  <div className="rounded-xl bg-gradient-to-br from-blue-500 to-blue-600 p-2 sm:p-3 shadow-lg">
+                    <Hash className="h-3 w-3 sm:h-4 sm:w-4 text-white" />
                   </div>
                 </div>
               </div>
-              <div className="rounded-xl bg-white p-6 shadow-lg transition-shadow duration-200 hover:shadow-xl">
+              <div className="rounded-xl bg-white p-4 sm:p-6 shadow-lg transition-shadow duration-200 hover:shadow-xl">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-sm font-medium text-gray-500">Ödenen</p>
-                    <p className="text-2xl font-bold text-green-600">
+                    <p className="text-xs sm:text-sm font-medium text-gray-500">Ödenen</p>
+                    <p className="text-lg sm:text-2xl font-bold text-green-600">
                       {
                         payments.filter((p) => p.status === PaymentStatus.Paid)
                           .length
@@ -738,18 +738,18 @@ export default function PaymentsPage() {
                       toplam
                     </p>
                   </div>
-                  <div className="rounded-xl bg-gradient-to-br from-green-500 to-green-600 p-3 shadow-lg">
-                    <CheckCircle className="h-4 w-4 text-white" />
+                  <div className="rounded-xl bg-gradient-to-br from-green-500 to-green-600 p-2 sm:p-3 shadow-lg">
+                    <CheckCircle className="h-3 w-3 sm:h-4 sm:w-4 text-white" />
                   </div>
                 </div>
               </div>
-              <div className="rounded-xl bg-white p-6 shadow-lg transition-shadow duration-200 hover:shadow-xl">
+              <div className="rounded-xl bg-white p-4 sm:p-6 shadow-lg transition-shadow duration-200 hover:shadow-xl">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-sm font-medium text-gray-500">
+                    <p className="text-xs sm:text-sm font-medium text-gray-500">
                       Bekleyen
                     </p>
-                    <p className="text-2xl font-bold text-yellow-600">
+                    <p className="text-lg sm:text-2xl font-bold text-yellow-600">
                       {
                         payments.filter(
                           (p) => p.status === PaymentStatus.Pending,
@@ -766,16 +766,16 @@ export default function PaymentsPage() {
                       toplam
                     </p>
                   </div>
-                  <div className="rounded-xl bg-gradient-to-br from-yellow-500 to-yellow-600 p-3 shadow-lg">
-                    <Clock className="h-4 w-4 text-white" />
+                  <div className="rounded-xl bg-gradient-to-br from-yellow-500 to-yellow-600 p-2 sm:p-3 shadow-lg">
+                    <Clock className="h-3 w-3 sm:h-4 sm:w-4 text-white" />
                   </div>
                 </div>
               </div>
-              <div className="rounded-xl bg-white p-6 shadow-lg transition-shadow duration-200 hover:shadow-xl">
+              <div className="rounded-xl bg-white p-4 sm:p-6 shadow-lg transition-shadow duration-200 hover:shadow-xl">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-sm font-medium text-gray-500">Geciken</p>
-                    <p className="text-2xl font-bold text-red-600">
+                    <p className="text-xs sm:text-sm font-medium text-gray-500">Geciken</p>
+                    <p className="text-lg sm:text-2xl font-bold text-red-600">
                       {
                         payments.filter((p) => p.status === PaymentStatus.Late)
                           .length
@@ -791,8 +791,8 @@ export default function PaymentsPage() {
                       toplam
                     </p>
                   </div>
-                  <div className="rounded-xl bg-gradient-to-br from-red-500 to-red-600 p-3 shadow-lg">
-                    <AlertCircle className="h-4 w-4 text-white" />
+                  <div className="rounded-xl bg-gradient-to-br from-red-500 to-red-600 p-2 sm:p-3 shadow-lg">
+                    <AlertCircle className="h-3 w-3 sm:h-4 sm:w-4 text-white" />
                   </div>
                 </div>
               </div>
@@ -815,6 +815,83 @@ export default function PaymentsPage() {
             onQuery={handleQuery}
             queryButtonText="Sorgula"
             pageSize={10}
+            mobileCardView={true}
+            mobileCardRenderer={(payment: PaymentSummaryDto) => (
+              <div className="space-y-3">
+                <div className="flex items-start justify-between">
+                  <div className="flex items-center gap-2">
+                    <Hash className="w-3 h-3 text-muted-foreground flex-shrink-0 mt-0.5" />
+                    <span className="font-mono text-sm font-medium">{payment.id}</span>
+                  </div>
+                  <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${statusColors[payment.status]}`}>
+                    {statusLabels[payment.status]}
+                  </span>
+                </div>
+                
+                <div className="space-y-2">
+                  <div className="flex items-start gap-2">
+                    <Building className="w-4 h-4 text-muted-foreground flex-shrink-0 mt-0.5" />
+                    <div className="min-w-0 flex-1">
+                      <div className="font-medium truncate">{payment.propertyTitle}</div>
+                      <div className="text-xs text-muted-foreground">Sözleşme ID: {payment.contractId}</div>
+                    </div>
+                  </div>
+                  
+                  <div className="flex items-start gap-2">
+                    <User className="w-4 h-4 text-muted-foreground flex-shrink-0 mt-0.5" />
+                    <div className="min-w-0 flex-1">
+                      <div className="font-medium truncate">{payment.tenantName}</div>
+                      <div className="text-xs text-muted-foreground truncate">{payment.tenantEmail}</div>
+                    </div>
+                  </div>
+                  
+                  <div className="flex items-center justify-between pt-1">
+                    <div className="flex items-center gap-1">
+                      <DollarSign className="w-4 h-4 text-muted-foreground" />
+                      <span className="font-semibold">₺{(payment.amount || 0).toLocaleString()}</span>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <CreditCard className="w-3 h-3 text-muted-foreground" />
+                      <span className="text-xs text-muted-foreground">
+                        {methodLabels[payment.paymentMethod]}
+                      </span>
+                    </div>
+                  </div>
+                  
+                  <div className="flex items-center justify-between pt-1">
+                    <div className="flex items-center gap-1">
+                      <Calendar className="w-3 h-3 text-muted-foreground" />
+                      <span className="text-xs text-muted-foreground">
+                        Vade: {new Date(payment.dueDate).toLocaleDateString('tr-TR')}
+                      </span>
+                    </div>
+                    {payment.status === PaymentStatus.Paid && payment.paymentDate && (
+                      <div className="flex items-center gap-1">
+                        <CheckCircle className="w-3 h-3 text-green-600" />
+                        <span className="text-xs text-green-600">
+                          {new Date(payment.paymentDate).toLocaleDateString('tr-TR')}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                  
+                  {payment.status === PaymentStatus.Late && (
+                    <div className="flex items-center gap-1 pt-1">
+                      <div className="text-xs px-2 py-1 rounded-full bg-red-100 text-red-600">
+                        {Math.max(
+                          0,
+                          Math.floor(
+                            (new Date().getTime() - new Date(payment.dueDate).getTime()) /
+                              (1000 * 60 * 60 * 24),
+                          ),
+                        )}{" "}
+                        gün gecikmiş
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
             emptyState={
               !hasQueried ? (
                 <div className="flex flex-col items-center justify-center py-12 text-center">
